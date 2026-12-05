@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MI ZONE - DISOUQ MAP</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial}
+header{padding:14px;text-align:center;background:#172b3a}
+h2{margin:5px;color:#35d0ba}
+#map{height:calc(100vh - 75px);width:100%}
+</style>
+</head>
+<body>
+<header>
+<h2>MI ZONE</h2>
+دسوق - كفر الشيخ - مصر
+</header>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([31.132,30.646],15);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+
+L.marker([31.132,30.646])
+.addTo(map)
+.bindPopup('مدينة دسوق - مصر')
+.openPopup();
+</script>
+</body>
+</html>
