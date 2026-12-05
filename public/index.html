@@ -6,58 +6,75 @@
 <title>MI ZONE</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-background:#101820;
-color:white;
-font-family:Arial;
-text-align:center;
-}
-header{
-padding:35px 10px;
-background:#172b3a;
-}
-h1{
-font-size:42px;
-color:#35d0ba;
-margin:10px;
-}
-p{color:#ccc}
-button{
-background:#35d0ba;
-border:0;
-padding:15px 35px;
-border-radius:10px;
-font-size:18px;
-font-weight:bold;
-margin-top:20px;
-}
-#game{
-height:55vh;
-margin:15px;
-border:2px solid #35d0ba;
-border-radius:15px;
-background:linear-gradient(#526d82,#263c32);
-display:flex;
-align-items:center;
-justify-content:center;
-flex-direction:column;
-}
-#player{
-font-size:65px;
-}
+body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden}
+#game{width:100vw;height:100vh;display:block}
+#info{position:absolute;top:15px;left:15px;background:#0009;padding:12px;border-radius:10px}
+#controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;padding:20px}
+.pad{display:grid;grid-template-columns:repeat(3,55px);gap:5px}
+button{background:#35d0ba;color:#102027;border:0;border-radius:12px;padding:15px;font-size:20px;font-weight:bold}
+#look{display:flex;align-items:end}
 </style>
 </head>
 <body>
-<header>
-<h1>MI ZONE</h1>
-<p>DISOUQ CITY • EGYPT</p>
-</header>
-<div id="game">
-<div id="player">🧍</div>
-<h2>WELCOME TO MI ZONE</h2>
-<p>عالمك المفتوح يبدأ هنا</p>
-<button onclick="alert('قريباً: دخول المدينة')">PLAY</button>
+<div id="info">MI ZONE<br>DISOUQ CITY • EGYPT</div>
+<canvas id="game"></canvas>
+<div id="controls">
+<div class="pad">
+<span></span><button id="up">▲</button><span></span>
+<button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
 </div>
+</div>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let x=0,z=0;
+function resize(){
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+}
+resize();
+onresize=resize;
+function draw(){
+ctx.fillStyle="#7699ad";
+ctx.fillRect(0,0,canvas.width,canvas.height/2);
+ctx.fillStyle="#49634c";
+ctx.fillRect(0,canvas.height/2,canvas.width,canvas.height/2);
+for(let i=0;i<12;i++){
+let bx=(i*173-x*15)%canvas.width;
+if(bx<0)bx+=canvas.width;
+let h=70+(i%4)*25;
+ctx.fillStyle=i%2?"#9b8977":"#b6a18a";
+ctx.fillRect(bx,canvas.height/2-h,75,h);
+ctx.fillStyle="#303b43";
+for(let j=0;j<3;j++){
+ctx.fillRect(bx+12+j*20,canvas.height/2-h+15,10,15);
+}
+}
+ctx.fillStyle="#333";
+ctx.beginPath();
+ctx.arc(canvas.width/2,canvas.height/2+25,18,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#35d0ba";
+ctx.fillRect(canvas.width/2-15,canvas.height/2+40,30,65);
+ctx.fillStyle="#ddd";
+ctx.fillRect(canvas.width/2-24,canvas.height/2+105,15,40);
+ctx.fillRect(canvas.width/2+9,canvas.height/2+105,15,40);
+requestAnimationFrame(draw);
+}
+draw();
+function move(dx,dz){
+x+=dx;
+z+=dz;
+}
+function hold(id,dx,dz){
+let b=document.getElementById(id);
+b.addEventListener("touchstart",e=>{e.preventDefault();move(dx,dz)},{passive:false});
+b.addEventListener("click",()=>move(dx,dz));
+}
+hold("up",0,1);
+hold("down",0,-1);
+hold("left",-1,0);
+hold("right",1,0);
+</script>
 </body>
 </html>
