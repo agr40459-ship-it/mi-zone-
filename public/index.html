@@ -6,13 +6,12 @@
 <title>MI ZONE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden}
-#game{width:100vw;height:100vh;display:block}
-#info{position:absolute;top:15px;left:15px;background:#0009;padding:12px;border-radius:10px}
-#controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;padding:20px}
+body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
+#game{width:100%;height:100vh;display:block}
+#info{position:absolute;top:15px;left:15px;color:white;background:#0009;padding:12px;border-radius:10px;z-index:2}
+#controls{position:absolute;bottom:25px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:3}
 .pad{display:grid;grid-template-columns:repeat(3,55px);gap:5px}
-button{background:#35d0ba;color:#102027;border:0;border-radius:12px;padding:15px;font-size:20px;font-weight:bold}
-#look{display:flex;align-items:end}
+button{border:0;border-radius:12px;background:#35d0ba;color:#102027;font-size:23px;padding:12px;touch-action:none}
 </style>
 </head>
 <body>
@@ -24,57 +23,115 @@ button{background:#35d0ba;color:#102027;border:0;border-radius:12px;padding:15px
 <button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
 </div>
 </div>
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-let x=0,z=0;
-function resize(){
-canvas.width=innerWidth;
-canvas.height=innerHeight;
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,30,150);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,300);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById("game"),antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x536b45,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(20,40,20);
+scene.add(sun);
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(200,200),
+new THREE.MeshStandardMaterial({color:0x66865a})
+);
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const road=new THREE.Mesh(
+new THREE.PlaneGeometry(14,200),
+new THREE.MeshStandardMaterial({color:0x333333})
+);
+road.rotation.x=-Math.PI/2;
+road.position.y=0.03;
+scene.add(road);
+
+for(let i=-90;i<100;i+=12){
+const line=new THREE.Mesh(
+new THREE.BoxGeometry(0.25,0.03,5),
+new THREE.MeshStandardMaterial({color:0xffffff})
+);
+line.position.set(0,0.06,i);
+scene.add(line);
 }
-resize();
-onresize=resize;
-function draw(){
-ctx.fillStyle="#7699ad";
-ctx.fillRect(0,0,canvas.width,canvas.height/2);
-ctx.fillStyle="#49634c";
-ctx.fillRect(0,canvas.height/2,canvas.width,canvas.height/2);
-for(let i=0;i<12;i++){
-let bx=(i*173-x*15)%canvas.width;
-if(bx<0)bx+=canvas.width;
-let h=70+(i%4)*25;
-ctx.fillStyle=i%2?"#9b8977":"#b6a18a";
-ctx.fillRect(bx,canvas.height/2-h,75,h);
-ctx.fillStyle="#303b43";
-for(let j=0;j<3;j++){
-ctx.fillRect(bx+12+j*20,canvas.height/2-h+15,10,15);
+
+for(let i=0;i<30;i++){
+for(let side of [-1,1]){
+const h=8+Math.random()*15;
+const building=new THREE.Mesh(
+new THREE.BoxGeometry(8,h,8),
+new THREE.MeshStandardMaterial({color:side===1?0xc6b39b:0xb5a18a})
+);
+building.position.set(side*(12+Math.random()*12),h/2,-i*12);
+scene.add(building);
 }
 }
-ctx.fillStyle="#333";
-ctx.beginPath();
-ctx.arc(canvas.width/2,canvas.height/2+25,18,0,Math.PI*2);
-ctx.fill();
-ctx.fillStyle="#35d0ba";
-ctx.fillRect(canvas.width/2-15,canvas.height/2+40,30,65);
-ctx.fillStyle="#ddd";
-ctx.fillRect(canvas.width/2-24,canvas.height/2+105,15,40);
-ctx.fillRect(canvas.width/2+9,canvas.height/2+105,15,40);
-requestAnimationFrame(draw);
+
+const player=new THREE.Group();
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(1,1.5,0.6),
+new THREE.MeshStandardMaterial({color:0x35d0ba})
+);
+body.position.y=1.4;
+player.add(body);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(0.38,20,20),
+new THREE.MeshStandardMaterial({color:0xd9a47c})
+);
+head.position.y=2.4;
+player.add(head);
+
+scene.add(player);
+player.position.set(0,0,5);
+
+const keys={};
+window.addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function control(id,key){
+const b=document.getElementById(id);
+b.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true});
+b.addEventListener("pointerup",()=>keys[key]=false);
+b.addEventListener("pointerleave",()=>keys[key]=false);
+b.addEventListener("pointercancel",()=>keys[key]=false);
 }
-draw();
-function move(dx,dz){
-x+=dx;
-z+=dz;
+control("up","w");
+control("down","s");
+control("left","a");
+control("right","d");
+
+function animate(){
+requestAnimationFrame(animate);
+
+if(keys.w||keys.arrowup)player.position.z-=0.12;
+if(keys.s||keys.arrowdown)player.position.z+=0.12;
+if(keys.a||keys.arrowleft)player.position.x-=0.12;
+if(keys.d||keys.arrowright)player.position.x+=0.12;
+
+player.position.x=Math.max(-5,Math.min(5,player.position.x));
+
+camera.position.set(player.position.x,5,player.position.z+9);
+camera.lookAt(player.position.x,1.5,player.position.z-3);
+
+renderer.render(scene,camera);
 }
-function hold(id,dx,dz){
-let b=document.getElementById(id);
-b.addEventListener("touchstart",e=>{e.preventDefault();move(dx,dz)},{passive:false});
-b.addEventListener("click",()=>move(dx,dz));
-}
-hold("up",0,1);
-hold("down",0,-1);
-hold("left",-1,0);
-hold("right",1,0);
+animate();
+
+window.addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
