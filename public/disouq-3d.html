@@ -3,45 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MI ZONE - DISOUQ 3D</title>
+<title>MI ZONE - DISOUQ CITY</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
 #game{width:100%;height:100vh;display:block}
-#info{position:absolute;top:12px;left:12px;padding:12px;background:#101820dd;color:white;border-radius:10px;z-index:2;line-height:1.8}
+#info{
+position:absolute;top:12px;left:12px;
+padding:12px;background:#101820eF;color:white;
+border-radius:10px;z-index:2;line-height:1.8;
+font-size:13px
+}
 #status{color:#35d0ba}
-#controls{position:absolute;bottom:20px;left:15px;right:15px;display:flex;justify-content:space-between;z-index:3}
+#controls{
+position:absolute;bottom:20px;left:15px;right:15px;
+display:flex;justify-content:space-between;z-index:3
+}
 .pad{display:grid;grid-template-columns:repeat(3,55px);gap:5px}
-button{height:52px;border:0;border-radius:12px;background:#35d0ba;color:#102027;font-size:22px;touch-action:none}
+button{
+height:52px;border:0;border-radius:12px;
+background:#35d0ba;color:#102027;font-size:22px;
+touch-action:none
+}
 </style>
 </head>
 <body>
+
 <div id="info">
 <b>MI ZONE</b><br>
 DISOUQ CITY • EGYPT<br>
-<span id="status">جاري تحميل دسوق والنيل...</span>
+<span id="status">جاري تحميل المدينة...</span><br>
+<span>المعالم: مسجد سيدي إبراهيم الدسوقي</span>
 </div>
+
 <canvas id="game"></canvas>
+
 <div id="controls">
 <div class="pad">
 <span></span><button id="up">▲</button><span></span>
-<button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+<button id="left">◀</button>
+<button id="down">▼</button>
+<button id="right">▶</button>
 </div>
 </div>
 
 <script type="module">
-import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+import * as THREE from
+"https://unpkg.com/three@0.160.0/build/three.module.js";
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c9e8);
 scene.fog=new THREE.Fog(0x91c9e8,400,1800);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,4000);
-const renderer=new THREE.WebGLRenderer({canvas:document.getElementById("game"),antialias:true});
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,.1,4000
+);
+
+const renderer=new THREE.WebGLRenderer({
+canvas:document.getElementById("game"),
+antialias:true
+});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x64745a,2));
+
 const sun=new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(200,300,100);
 scene.add(sun);
@@ -64,69 +90,211 @@ z:-(lat-centerLat)*scale
 };
 }
 
-function polygon(points,color,height=0.12){
-if(!points||points.length<4)return;
+function makeBuilding(points){
+if(points.length<4)return;
+
 const coords=points.map(p=>local(p.lat,p.lon));
 const shape=new THREE.Shape();
 shape.moveTo(coords[0].x,-coords[0].z);
-for(let i=1;i<coords.length;i++)shape.lineTo(coords[i].x,-coords[i].z);
+
+for(let i=1;i<coords.length;i++){
+shape.lineTo(coords[i].x,-coords[i].z);
+}
+shape.closePath();
+
+const height=5+Math.random()*12;
+const geo=new THREE.ExtrudeGeometry(shape,{
+depth:height,bevelEnabled:false
+});
+geo.rotateX(-Math.PI/2);
+
+const colors=[
+0xc9b49a,0xd6c4a8,0xb8a58e,0xe0d2bd
+];
+
+const mesh=new THREE.Mesh(
+geo,
+new THREE.MeshStandardMaterial({
+color:colors[Math.floor(Math.random()*colors.length)]
+})
+);
+scene.add(mesh);
+}
+
+function makeRoad(a,b,width,color=0x454545){
+const dx=b.x-a.x;
+const dz=b.z-a.z;
+const len=Math.hypot(dx,dz);
+if(len<.1)return;
+
+const nx=-dz/len*width/2;
+const nz=dx/len*width/2;
+
+const vertices=[
+a.x+nx,.12,a.z+nz,
+a.x-nx,.12,a.z-nz,
+b.x+nx,.12,b.z+nz,
+b.x-nx,.12,b.z-nz
+];
+
+const geo=new THREE.BufferGeometry();
+geo.setAttribute(
+"position",
+new THREE.Float32BufferAttribute(vertices,3)
+);
+geo.setIndex([0,1,2,2,1,3]);
+geo.computeVertexNormals();
+
+scene.add(new THREE.Mesh(
+geo,
+new THREE.MeshStandardMaterial({
+color:color,side:THREE.DoubleSide
+})
+));
+}
+
+function makePolygon(points,color){
+if(points.length<4)return;
+
+const coords=points.map(p=>local(p.lat,p.lon));
+const shape=new THREE.Shape();
+shape.moveTo(coords[0].x,-coords[0].z);
+
+for(let i=1;i<coords.length;i++){
+shape.lineTo(coords[i].x,-coords[i].z);
+}
 shape.closePath();
 
 const geo=new THREE.ShapeGeometry(shape);
 geo.rotateX(-Math.PI/2);
-const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+
+const mesh=new THREE.Mesh(
+geo,
+new THREE.MeshStandardMaterial({
 color:color,side:THREE.DoubleSide,roughness:.8
-}));
-mesh.position.y=height;
+})
+);
+mesh.position.y=.16;
 scene.add(mesh);
 }
 
-function makeBuilding(points){
-if(points.length<4)return;
-const coords=points.map(p=>local(p.lat,p.lon));
-const shape=new THREE.Shape();
-shape.moveTo(coords[0].x,-coords[0].z);
-for(let i=1;i<coords.length;i++)shape.lineTo(coords[i].x,-coords[i].z);
-shape.closePath();
-
-const height=5+Math.random()*12;
-const geo=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false});
-geo.rotateX(-Math.PI/2);
-
-const colors=[0xc9b49a,0xd6c4a8,0xb8a58e,0xe0d2bd];
-const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
-color:colors[Math.floor(Math.random()*colors.length)]
-}));
-scene.add(mesh);
-}
-
-function makeRoad(a,b,width){
-const dx=b.x-a.x,dz=b.z-a.z;
-const len=Math.hypot(dx,dz);
-if(len<.1)return;
-const nx=-dz/len*width/2,nz=dx/len*width/2;
-const vertices=[
-a.x+nx,.1,a.z+nz,a.x-nx,.1,a.z-nz,
-b.x+nx,.1,b.z+nz,b.x-nx,.1,b.z-nz
-];
-const geo=new THREE.BufferGeometry();
-geo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
-geo.setIndex([0,1,2,2,1,3]);
-geo.computeVertexNormals();
-scene.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
-color:0x454545,side:THREE.DoubleSide
-})));
-}
-
-function makeRiverLine(points,width){
+function makeRiver(points,width){
 for(let i=0;i<points.length-1;i++){
-makeRoad(local(points[i].lat,points[i].lon),
-local(points[i+1].lat,points[i+1].lon),width);
+makeRoad(
+local(points[i].lat,points[i].lon),
+local(points[i+1].lat,points[i+1].lon),
+width,0x168bd0
+);
 }
 }
 
+// مسجد سيدي إبراهيم الدسوقي
+function addMosque(){
+const pos=local(31.12849,30.64630);
+const x=pos.x;
+const z=pos.z;
+
+const cream=new THREE.MeshStandardMaterial({
+color:0xe8d7b5
+});
+const white=new THREE.MeshStandardMaterial({
+color:0xf4eee0
+});
+const gold=new THREE.MeshStandardMaterial({
+color:0xc99b42
+});
+
+function box(w,h,d,mat,px,py,pz){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),mat
+);
+mesh.position.set(x+px,py,z+pz);
+scene.add(mesh);
+}
+
+function cylinder(rt,rb,h,mat,px,py,pz){
+const mesh=new THREE.Mesh(
+new THREE.CylinderGeometry(rt,rb,h,20),mat
+);
+mesh.position.set(x+px,py,z+pz);
+scene.add(mesh);
+}
+
+function cone(r,h,mat,px,py,pz){
+const mesh=new THREE.Mesh(
+new THREE.ConeGeometry(r,h,20),mat
+);
+mesh.position.set(x+px,py,z+pz);
+scene.add(mesh);
+}
+
+// قاعدة المسجد
+box(48,1,38,cream,0,.5,0);
+
+// المبنى الرئيسي
+box(38,11,29,white,0,6,0);
+
+// القبة الرئيسية
+const dome=new THREE.Mesh(
+new THREE.SphereGeometry(
+9,32,20,0,Math.PI*2,0,Math.PI/2
+),
+gold
+);
+dome.position.set(x,11.5,z);
+scene.add(dome);
+
+// هلال القبة
+cylinder(.18,.18,2,gold,0,21,z*0);
+cone(.55,1.5,gold,0,22,0);
+
+// أربع مآذن
+for(const px of [-19,19]){
+for(const pz of [-15,15]){
+cylinder(1.8,2.5,25,cream,px,13,pz);
+cylinder(2.2,2.2,2,gold,px,25,pz);
+cylinder(.15,.5,5,gold,px,28,pz);
+cone(.8,3,gold,px,32,pz);
+}
+}
+
+// مدخل المسجد
+box(10,7,2,cream,0,4,15.5);
+
+// لوحة اسم المسجد
+const canvas=document.createElement("canvas");
+canvas.width=768;
+canvas.height=140;
+const ctx=canvas.getContext("2d");
+
+ctx.fillStyle="#102027";
+ctx.fillRect(0,0,768,140);
+ctx.fillStyle="#ffffff";
+ctx.font="bold 43px Arial";
+ctx.textAlign="center";
+ctx.fillText("مسجد سيدي إبراهيم الدسوقي",384,85);
+
+const texture=new THREE.CanvasTexture(canvas);
+const label=new THREE.Sprite(
+new THREE.SpriteMaterial({map:texture})
+);
+label.position.set(x,42,z);
+label.scale.set(65,12,1);
+scene.add(label);
+
+// علامة ذهبية فوق موقع المسجد
+const marker=new THREE.Mesh(
+new THREE.CylinderGeometry(.5,.5,13,12),
+gold
+);
+marker.position.set(x,32,z);
+scene.add(marker);
+}
+
+// تحميل بيانات المدينة
 async function loadCity(){
 const status=document.getElementById("status");
+
 try{
 const query=`
 [out:json][timeout:90];
@@ -140,90 +308,151 @@ way["leisure"="park"](around:1200,${centerLat},${centerLon});
 );
 out geom;
 `;
-const endpoint="https://ovp.dresel.systems/api-af/interpreter";
+
+const endpoint=
+"https://ovp.dresel.systems/api-af/interpreter";
+
 const response=await fetch(endpoint,{
 method:"POST",
-headers:{"Content-Type":"application/x-www-form-urlencoded"},
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
 body:new URLSearchParams({data:query})
 });
+
 if(!response.ok)throw new Error("Server "+response.status);
+
 const data=await response.json();
 
 let buildings=0,roads=0,water=0,parks=0;
 
 for(const way of data.elements){
 if(!way.geometry||way.geometry.length<2)continue;
+
 const p=way.geometry;
 const tags=way.tags||{};
 
 if(tags.building){
-makeBuilding(p);buildings++;
+makeBuilding(p);
+buildings++;
 }
 else if(tags.highway){
 let width=5;
 if(tags.highway==="primary")width=12;
 else if(tags.highway==="secondary")width=9;
 else if(tags.highway==="tertiary")width=7;
-makeRiverLine(p,width);roads++;
+
+for(let i=0;i<p.length-1;i++){
+makeRoad(
+local(p[i].lat,p[i].lon),
+local(p[i+1].lat,p[i+1].lon),
+width
+);
 }
-else if(tags.natural==="water"||tags.waterway==="riverbank"){
-polygon(p,0x168bd0,0.16);water++;
+roads++;
+}
+else if(tags.natural==="water"||
+tags.waterway==="riverbank"){
+makePolygon(p,0x168bd0);
+water++;
 }
 else if(tags.waterway==="river"){
-makeRiverLine(p,35);water++;
+makeRiver(p,35);
+water++;
 }
 else if(tags.leisure==="park"){
-polygon(p,0x4d9b58,0.14);parks++;
+makePolygon(p,0x4d9b58);
+parks++;
 }
 }
 
-status.textContent="مباني: "+buildings+" | طرق: "+roads+" | مياه: "+water+" | حدائق: "+parks;
-}catch(e){
-console.error(e);
-status.textContent="تعذر تحميل البيانات - تحقق من الإنترنت";
+status.textContent=
+"مباني: "+buildings+
+" | طرق: "+roads+
+" | مياه: "+water+
+" | حدائق: "+parks;
+
+}catch(error){
+console.error(error);
+status.textContent="تعذر تحميل بيانات المدينة";
 }
 }
 
+// اللاعب
 const player=new THREE.Group();
+
 const body=new THREE.Mesh(
 new THREE.BoxGeometry(1.2,1.7,.7),
 new THREE.MeshStandardMaterial({color:0x35d0ba})
 );
 body.position.y=1.4;
 player.add(body);
+
 const head=new THREE.Mesh(
 new THREE.SphereGeometry(.4,20,20),
 new THREE.MeshStandardMaterial({color:0xd6a17c})
 );
 head.position.y=2.5;
 player.add(head);
+
 scene.add(player);
 
+// إضافة المسجد
+addMosque();
+
+// التحكم
 const keys={};
-window.addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
-window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+window.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+});
+
+window.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
 
 function control(id,key){
 const b=document.getElementById(id);
-b.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;});
+
+b.addEventListener("pointerdown",e=>{
+e.preventDefault();
+keys[key]=true;
+});
+
 ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-b.addEventListener(event,()=>keys[key]=false);
+b.addEventListener(event,()=>{
+keys[key]=false;
+});
 });
 }
-control("up","w");control("down","s");
-control("left","a");control("right","d");
 
+control("up","w");
+control("down","s");
+control("left","a");
+control("right","d");
+
+// تشغيل اللعبة
 function animate(){
 requestAnimationFrame(animate);
+
 const speed=.7;
+
 if(keys.w||keys.arrowup)player.position.z-=speed;
 if(keys.s||keys.arrowdown)player.position.z+=speed;
 if(keys.a||keys.arrowleft)player.position.x-=speed;
 if(keys.d||keys.arrowright)player.position.x+=speed;
-camera.position.set(player.position.x,7,player.position.z+13);
-camera.lookAt(player.position.x,1.5,player.position.z-5);
+
+camera.position.set(
+player.position.x,7,player.position.z+13
+);
+
+camera.lookAt(
+player.position.x,1.5,player.position.z-5
+);
+
 renderer.render(scene,camera);
 }
+
 animate();
 loadCity();
 
