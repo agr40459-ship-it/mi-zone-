@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MI ZONE - DISOUQ 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
+#game{width:100%;height:100vh;display:block}
+#info{position:absolute;top:12px;left:12px;padding:12px;background:#000b;color:white;border-radius:10px;z-index:2}
+#controls{position:absolute;bottom:20px;left:15px;right:15px;display:flex;justify-content:space-between;z-index:3}
+.pad{display:grid;grid-template-columns:repeat(3,55px);gap:5px}
+button{height:52px;border:0;border-radius:12px;background:#35d0ba;color:#102027;font-size:22px;touch-action:none}
+#status{color:#35d0ba}
+</style>
+</head>
+<body>
+<div id="info">
+<b>MI ZONE</b><br>
+DISOUQ CITY • EGYPT<br>
+<span id="status">جاري تحميل المدينة...</span>
+</div>
+<canvas id="game"></canvas>
+<div id="controls">
+<div class="pad">
+<span></span><button id="up">▲</button><span></span>
+<button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+</div>
+</div>
+
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9e8);
+scene.fog=new THREE.Fog(0x91c9e8,250,1100);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,2000);
+const renderer=new THREE.WebGLRenderer({
+canvas:document.getElementById("game"),antialias:true
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x64745a,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(200,300,100);
+scene.add(sun);
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(3000,3000),
+new THREE.MeshStandardMaterial({color:0x718d59})
+);
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const centerLat=31.132;
+const centerLon=30.646;
+const scale=111000;
+
+function local(lat,lon){
+return {
+x:(lon-centerLon)*scale*Math.cos(centerLat*Math.PI/180),
+z:-(lat-centerLat)*scale
+};
+}
+
+function makeRoad(a,b,width){
+const dx=b.x-a.x;
+const dz=b.z-a.z;
+const len=Math.hypot(dx,dz);
+if(len<0.1)return;
+const nx=-dz/len*width/2;
+const nz=dx/len*width/2;
+const points=[
+[a.x+nx,0.08,a.z+nz],
+[a.x-nx,0.08,a.z-nz],
+[b.x+nx,0.08,b.z+nz],
+[b.x-nx,0.08,b.z-nz]
+];
+const geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.Float32BufferAttribute(points.flat(),3));
+geo.setIndex([0,1,2,2,1,3]);
+geo.computeVertexNormals();
+const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x454545,side:THREE.DoubleSide}));
+scene.add(mesh);
+}
+
+function makeBuilding(points){
+if(points.length<4)return;
+const coords=points.map(p=>local(p.lat,p.lon));
+const shape=new THREE.Shape();
+shape.moveTo(coords[0].x,coords[0].z);
+for(let i=1;i<coords.length;i++)shape.lineTo(coords[i].x,coords[i].z);
+shape.closePath();
+const height=5+Math.random()*12;
+const geo=new THREE.ExtrudeGeometry(shape,{
+depth:height,bevelEnabled:false
+});
+geo.rotateX(Math.PI/2);
+geo.translate(0,height,0);
+const colors=[0xc9b49a,0xd6c4a8,0xb8a58e,0xe0d2bd];
+const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+color:colors[Math.floor(Math.random()*colors.length)]
+}));
+scene.add(mesh);
+}
+
+async function loadCity(){
+try{
+const query=`[out:json][timeout:45];
+(
+way["building"](around:700,${centerLat},${centerLon});
+way["highway"](around:700,${centerLat},${centerLon});
+);
+out geom;`;
+const url="https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query);
+const response=await fetch(url);
+if(!response.ok)throw new Error("Map server error");
+const data=await response.json();
+
+let buildings=0,roads=0;
+for(const way of data.elements){
+if(!way.geometry||way.geometry.length<2)continue;
+const points=way.geometry;
+if(way.tags&&way.tags.building){
+makeBuilding(points);
+buildings++;
+}
+if(way.tags&&way.tags.highway){
+let width=way.tags.highway==="primary"?12:
+way.tags.highway==="secondary"?9:
+way.tags.highway==="tertiary"?7:5;
+for(let i=0;i<points.length-1;i++){
+makeRoad(local(points[i].lat,points[i].lon),
+local(points[i+1].lat,points[i+1].lon),width);
+}
+roads++;
+}
+}
+document.getElementById("status").textContent=
+"مباني: "+buildings+" | طرق: "+roads;
+}catch(e){
+document.getElementById("status").textContent=
+"تعذر تحميل البيانات - تحقق من الإنترنت";
+console.error(e);
+}
+}
+
+const player=new THREE.Group();
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(1.2,1.7,0.7),
+new THREE.MeshStandardMaterial({color:0x35d0ba})
+);
+body.position.y=1.4;
+player.add(body);
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(0.4,20,20),
+new THREE.MeshStandardMaterial({color:0xd6a17c})
+);
+head.position.y=2.5;
+player.add(head);
+scene.add(player);
+player.position.set(0,0,0);
+
+const keys={};
+window.addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function control(id,key){
+const b=document.getElementById(id);
+b.addEventListener("pointerdown",e=>{
+e.preventDefault();keys[key]=true;
+});
+["pointerup","pointerleave","pointercancel"].forEach(event=>{
+b.addEventListener(event,()=>keys[key]=false);
+});
+}
+control("up","w");
+control("down","s");
+control("left","a");
+control("right","d");
+
+function animate(){
+requestAnimationFrame(animate);
+const speed=0.7;
+if(keys.w||keys.arrowup)player.position.z-=speed;
+if(keys.s||keys.arrowdown)player.position.z+=speed;
+if(keys.a||keys.arrowleft)player.position.x-=speed;
+if(keys.d||keys.arrowright)player.position.x+=speed;
+
+camera.position.set(player.position.x,7,player.position.z+13);
+camera.lookAt(player.position.x,1.5,player.position.z-5);
+renderer.render(scene,camera);
+}
+animate();
+loadCity();
+
+window.addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
