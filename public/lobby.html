@@ -3,220 +3,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#10151d">
+<meta name="theme-color" content="#11151b">
 <title>MI ZONE - Lobby</title>
 <style>
 *{box-sizing:border-box}
+:root{--gold:#e9bd58;--panel:#151c25dd;--line:#ffffff25}
 body{
- margin:0;background:#10151d;color:#fff;
+ margin:0;background:#11151b;color:#fff;
  font-family:Arial,Tahoma,sans-serif;
- min-height:100vh;overflow-x:hidden
+ height:100vh;overflow:hidden
 }
-button{font-family:inherit;cursor:pointer}
-.background{
- position:fixed;inset:0;z-index:-2;
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:active{transform:scale(.97)}
+.scene{
+ position:fixed;inset:0;z-index:-3;overflow:hidden;
  background:
- linear-gradient(90deg,#10151d 0%,#10151d55 45%,#10151d99 100%),
- radial-gradient(ellipse at 65% 35%,#65717b 0%,#293744 35%,#10151d 75%);
+ radial-gradient(ellipse at 50% 40%,#78828a 0%,#46515b 28%,#222c35 60%,#11151b 100%);
 }
-.background:after{
+.scene:before{
  content:"";position:absolute;inset:0;
- background:linear-gradient(0deg,#10151d 0%,transparent 60%);
+ background:
+ linear-gradient(90deg,#090e16bb,transparent 35%,transparent 65%,#090e16bb),
+ linear-gradient(0deg,#080d14 0%,transparent 55%,#090e14aa);
 }
-.top{
- position:relative;display:flex;align-items:center;
- justify-content:space-between;padding:14px 20px;
- background:#0b1018c9;border-bottom:1px solid #ffffff18;
+.scene:after{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:35%;
+ background:linear-gradient(0deg,#090d13,transparent);
 }
-.logo{font-size:25px;font-weight:1000;letter-spacing:2px;color:#efc45e}
-.profile{display:flex;align-items:center;gap:10px}
-.avatar-small{
- width:43px;height:43px;border-radius:50%;
- background:linear-gradient(135deg,#e9c47a,#76552e);
- display:grid;place-items:center;font-size:22px;
- border:2px solid #e9bd57
+.building{
+ position:absolute;bottom:17%;width:24%;height:43%;
+ background:linear-gradient(90deg,#252e36,#56616a,#252e36);
+ opacity:.55;clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);
 }
-.player-info{font-size:12px;line-height:1.7}
+.building.one{left:2%;height:37%;width:22%}
+.building.two{right:1%;height:48%;width:25%}
+.building.three{left:28%;height:24%;width:17%;opacity:.3}
+.floor{
+ position:absolute;bottom:0;left:-10%;width:120%;height:25%;
+ background:linear-gradient(0deg,#090d12,#343b40);
+ transform:perspective(250px) rotateX(7deg);
+ border-top:2px solid #ffffff20
+}
+.topbar{
+ height:64px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 16px;
+ background:#0b1018d9;border-bottom:1px solid var(--line);
+ position:relative;z-index:5;gap:12px
+}
+.brand{font-size:25px;font-weight:1000;letter-spacing:2px;color:var(--gold)}
+.profile{display:flex;align-items:center;gap:9px;margin-left:auto}
+.avatar{
+ width:42px;height:42px;border-radius:7px;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#d9b36b,#55412a);
+ border:2px solid var(--gold);font-size:23px
+}
+.player-info{font-size:11px;line-height:1.6}
 .player-info strong{font-size:14px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{
- background:#202a36;border:1px solid #ffffff19;
- border-radius:8px;padding:8px 11px;font-size:12px
+.level{color:#d7b86b}
+.currencies{display:flex;gap:7px;align-items:center}
+.currency{
+ background:#202a35;border:1px solid var(--line);
+ padding:8px 11px;border-radius:5px;font-size:12px;
+ min-width:75px;text-align:center
 }
-.main{
- min-height:calc(100vh - 72px);
- display:flex;flex-direction:column;
- justify-content:space-between;padding:18px 20px 20px;
+.top-icon{
+ background:#202a35;border:1px solid var(--line);
+ width:35px;height:35px;border-radius:5px;font-size:17px
+}
+.layout{
+ position:relative;height:calc(100vh - 64px);
+ display:flex;flex-direction:column
 }
 .hero{
- flex:1;display:flex;align-items:center;
- justify-content:center;position:relative;min-height:300px
+ flex:1;position:relative;min-height:0;
+ display:flex;align-items:center;justify-content:center
 }
-.hero-title{
- position:absolute;top:12px;right:10px;
- color:#f1d28b;font-size:13px;letter-spacing:2px
+.hero-caption{
+ position:absolute;top:18px;left:20px;
+ direction:ltr;text-align:left;color:#ffffffa8;
+ font-size:11px;letter-spacing:3px
+}
+.hero-caption b{display:block;color:#fff;font-size:22px;letter-spacing:2px}
+.character-area{
+ position:absolute;bottom:2%;left:50%;
+ transform:translateX(-50%);
+ width:230px;height:75%;max-height:510px;
+ display:flex;align-items:center;justify-content:center
 }
 .character{
- width:190px;height:285px;position:relative;
+ width:190px;height:340px;position:relative;
  display:flex;align-items:center;flex-direction:column;
- filter:drop-shadow(0 15px 18px #0009)
+ filter:drop-shadow(0 15px 20px #000b);
+ animation:idle 3.5s ease-in-out infinite
 }
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .head{
- width:66px;height:78px;border-radius:45% 45% 42% 42%;
- background:linear-gradient(90deg,#9a6848,#e0ae82 50%,#9b6749);
+ width:64px;height:75px;border-radius:45% 45% 42% 42%;
+ background:linear-gradient(90deg,#81583f,#d5a17b 50%,#8d6045);
  position:relative;z-index:3;margin-top:8px
 }
 .hair{
- position:absolute;top:-5px;left:3px;right:3px;height:28px;
- border-radius:50% 50% 15% 15%;background:#29201b
+ position:absolute;top:-5px;left:2px;right:2px;height:29px;
+ border-radius:50% 50% 15% 15%;background:#241c18
 }
-.neck{width:25px;height:22px;background:#b98562;margin-top:-2px}
+.neck{width:26px;height:24px;background:#b78361;margin-top:-2px}
 .torso{
- width:105px;height:112px;margin-top:-2px;
- border-radius:25px 25px 13px 13px;
- background:linear-gradient(90deg,#283d50,#506b7d,#263b4d);
- position:relative;z-index:2
+ width:112px;height:125px;margin-top:-2px;
+ border-radius:24px 24px 13px 13px;
+ background:linear-gradient(90deg,#1d2934,#52616b,#1d2934);
+ position:relative;z-index:2;
+ border-bottom:5px solid #171d23
 }
 .arm{
- position:absolute;top:10px;width:27px;height:105px;
- background:linear-gradient(90deg,#a66f50,#d4a07b);
+ position:absolute;top:12px;width:28px;height:112px;
+ background:linear-gradient(90deg,#80563e,#d09a72);
  border-radius:20px;z-index:1
 }
-.arm.left{left:-22px;transform:rotate(8deg)}
-.arm.right{right:-22px;transform:rotate(-8deg)}
+.arm.left{left:-22px;transform:rotate(7deg)}
+.arm.right{right:-22px;transform:rotate(-7deg)}
+.glove{
+ position:absolute;bottom:-5px;width:29px;height:31px;
+ border-radius:9px;background:#202a31
+}
 .legs{display:flex;gap:8px;margin-top:-2px}
 .leg{
- width:43px;height:102px;border-radius:7px 7px 12px 12px;
- background:linear-gradient(90deg,#202b38,#435064,#202b38)
+ width:45px;height:105px;border-radius:7px 7px 12px 12px;
+ background:linear-gradient(90deg,#18212a,#46515c,#202a33);
+ position:relative
 }
-.leg:after{
- content:"";display:block;width:53px;height:20px;
- background:#292522;border-radius:8px;
- position:relative;top:92px;right:-2px
+.boot{
+ position:absolute;bottom:-5px;right:-5px;
+ width:54px;height:20px;border-radius:5px;
+ background:#171a1d;border-bottom:4px solid #080a0c
 }
-.hero-label{
- position:absolute;bottom:10px;text-align:center;
- color:#c8d0d9;font-size:12px
+.hero-name{
+ position:absolute;bottom:10px;left:50%;
+ transform:translateX(-50%);white-space:nowrap;
+ font-size:11px;color:#ffffffa9;letter-spacing:2px
 }
-.menu{
- display:grid;grid-template-columns:repeat(7,minmax(65px,1fr));
- gap:9px;margin-bottom:15px
+.side-menu{
+ position:absolute;right:13px;top:50%;
+ transform:translateY(-50%);
+ display:flex;flex-direction:column;gap:7px;z-index:3
 }
-.menu button{
- min-height:67px;background:#182330eF;
- border:1px solid #ffffff20;border-radius:12px;
- color:white;font-size:12px;font-weight:bold;
- display:flex;flex-direction:column;align-items:center;
- justify-content:center;gap:6px
+.side-menu button{
+ width:112px;min-height:45px;
+ background:linear-gradient(90deg,#111923e8,#26313bdc);
+ border:1px solid #ffffff24;border-right:3px solid #c49a46;
+ text-align:right;padding:8px 10px;
+ font-size:12px;font-weight:bold;
+ display:flex;align-items:center;gap:9px
 }
-.menu button span{font-size:21px}
-.menu button:active{background:#35485c}
+.side-menu button span{font-size:19px}
+.side-menu button:hover{background:#46515b}
+.left-menu{
+ position:absolute;left:14px;top:50%;
+ transform:translateY(-50%);
+ display:flex;flex-direction:column;gap:8px;z-index:3
+}
+.left-menu button{
+ width:48px;height:45px;background:#111923dc;
+ border:1px solid var(--line);border-radius:5px;font-size:20px
+}
 .bottom{
- display:flex;align-items:center;justify-content:space-between;gap:12px
+ position:relative;z-index:4;
+ min-height:112px;padding:10px 16px 13px;
+ background:linear-gradient(0deg,#090d13f5,#111923c9);
+ border-top:1px solid #ffffff18;
+ display:flex;align-items:flex-end;justify-content:space-between;gap:12px
 }
-.bottom-actions{display:flex;gap:8px}
-.small-btn{
- background:#202b38;border:1px solid #ffffff25;
- border-radius:9px;color:#fff;padding:11px 15px
+.mode-area{display:flex;flex-direction:column;gap:7px}
+.mode-title{font-size:11px;color:#d7c18a}
+.mode{
+ background:#1b2631;border:1px solid var(--line);
+ padding:10px 15px;min-width:145px;text-align:center;
+ font-size:13px;font-weight:bold
 }
+.mode small{display:block;color:#aab4be;font-size:10px;margin-top:4px}
+.start-area{display:flex;align-items:center;gap:10px}
 .start{
- min-width:190px;padding:16px 28px;border:0;border-radius:12px;
- background:linear-gradient(135deg,#ffe18a,#c28c2e);
- color:#211808;font-size:19px;font-weight:1000;
- box-shadow:0 5px 25px #d49c3e55
+ width:210px;height:65px;border:0;border-radius:4px;
+ background:linear-gradient(135deg,#ffe18a,#d39a32);
+ color:#211808;font-size:23px;font-weight:1000;
+ box-shadow:0 4px 20px #d49c3e55;
+ text-shadow:0 1px #fff8
 }
-.start:disabled{opacity:.65}
+.start:disabled{opacity:.7}
+.start small{display:block;font-size:10px;margin-top:3px}
+.bottom-tools{display:flex;gap:7px}
+.tool{
+ min-width:47px;height:47px;background:#202b36;
+ border:1px solid var(--line);border-radius:4px;font-size:19px
+}
 .notice{
- position:fixed;left:50%;bottom:25px;transform:translateX(-50%);
- background:#253243;border:1px solid #ffffff30;
- padding:13px 20px;border-radius:10px;
- display:none;z-index:10;text-align:center;
+ position:fixed;left:50%;bottom:125px;transform:translateX(-50%);
+ background:#202c39;border:1px solid #ffffff40;
+ padding:12px 18px;border-radius:5px;
+ display:none;z-index:20;text-align:center;
  width:max-content;max-width:90%;font-size:13px
 }
 @media(max-width:700px){
- .top{padding:10px}
- .main{padding:12px 10px}
- .hero{min-height:280px}
- .character{transform:scale(.82)}
- .menu{grid-template-columns:repeat(4,1fr);gap:6px}
- .menu button{min-height:58px;font-size:11px}
- .bottom{flex-wrap:wrap}
- .bottom-actions{order:2;width:100%;justify-content:center}
- .start{flex:1}
+ .topbar{height:55px;padding:0 7px;gap:5px}
+ .brand{font-size:19px}
+ .avatar{width:34px;height:34px}
+ .player-info{font-size:9px}
+ .player-info strong{font-size:11px}
+ .currency{padding:7px 6px;min-width:49px;font-size:10px}
+ .top-icon{width:30px;height:30px}
+ .layout{height:calc(100vh - 55px)}
+ .character-area{height:70%;bottom:8%;transform:translateX(-50%) scale(.82)}
+ .side-menu{right:5px;gap:5px}
+ .side-menu button{width:83px;min-height:39px;font-size:10px;padding:5px}
+ .side-menu button span{font-size:15px}
+ .left-menu{left:5px;gap:5px}
+ .left-menu button{width:36px;height:36px;font-size:16px}
+ .hero-caption{top:8px;left:8px}
+ .hero-caption b{font-size:16px}
+ .bottom{min-height:95px;padding:7px;gap:5px}
+ .mode{min-width:95px;padding:8px 5px;font-size:11px}
+ .start{width:125px;height:55px;font-size:18px}
+ .tool{min-width:35px;height:38px;font-size:15px}
+ .bottom-tools{gap:4px}
 }
 @media(orientation:landscape) and (max-height:500px){
- .main{padding:8px 15px}
- .hero{min-height:190px}
- .character{transform:scale(.62);transform-origin:center}
- .hero-label{bottom:0}
- .menu{margin-bottom:8px}
- .menu button{min-height:49px}
- .menu button span{font-size:17px}
- .start{padding:11px 20px}
+ .topbar{height:47px}
+ .layout{height:calc(100vh - 47px)}
+ .character-area{height:85%;bottom:0;transform:translateX(-50%) scale(.72)}
+ .side-menu button{min-height:34px}
+ .bottom{min-height:72px;padding:5px 10px}
+ .start{height:49px}
+ .hero-caption{top:5px}
 }
 </style>
 </head>
 <body>
-<div class="background"></div>
+<div class="scene">
+ <div class="building one"></div>
+ <div class="building two"></div>
+ <div class="building three"></div>
+ <div class="floor"></div>
+</div>
 
-<header class="top">
- <div class="logo">MI ZONE</div>
+<header class="topbar">
+ <div class="brand">MI ZONE</div>
  <div class="profile">
-  <div class="avatar-small">♟</div>
+  <div class="avatar">♟</div>
   <div class="player-info">
    <strong id="playerName">جاري التحميل...</strong><br>
-   <span id="playerLevel">المستوى --</span>
+   <span class="level" id="playerLevel">المستوى --</span>
   </div>
  </div>
- <div class="stats">
-  <div class="stat">🪙 <b id="coins">0</b></div>
-  <div class="stat">🌐 متصل</div>
+ <div class="currencies">
+  <div class="currency">🪙 <b id="coins">0</b></div>
+  <button class="top-icon" id="addCoins">＋</button>
+  <button class="top-icon" id="mail">✉</button>
+  <button class="top-icon" id="topSettings">⚙</button>
  </div>
 </header>
 
-<main class="main">
+<main class="layout">
  <section class="hero">
-  <div class="hero-title">WELCOME TO MI ZONE</div>
-  <div class="character" id="character">
-   <div class="head"><div class="hair"></div></div>
-   <div class="neck"></div>
-   <div class="torso">
-    <div class="arm left"></div>
-    <div class="arm right"></div>
-   </div>
-   <div class="legs">
-    <div class="leg"></div><div class="leg"></div>
+  <div class="hero-caption">
+   <b>MI ZONE</b>
+   OPEN WORLD EXPERIENCE
+  </div>
+
+  <div class="character-area">
+   <div class="character" id="character">
+    <div class="head"><div class="hair"></div></div>
+    <div class="neck"></div>
+    <div class="torso">
+     <div class="arm left"><div class="glove"></div></div>
+     <div class="arm right"><div class="glove"></div></div>
+    </div>
+    <div class="legs">
+     <div class="leg"><div class="boot"></div></div>
+     <div class="leg"><div class="boot"></div></div>
+    </div>
    </div>
   </div>
-  <div class="hero-label">عالم مفتوح • دسوق • مصر</div>
+
+  <div class="hero-name">DESOUQ • EGYPT</div>
+
+  <div class="left-menu">
+   <button id="events" title="الفعاليات">🎉</button>
+   <button id="missions" title="المهام">📋</button>
+   <button id="friends" title="الأصدقاء">👥</button>
+   <button id="developer" title="المطور">💬</button>
+  </div>
+
+  <nav class="side-menu">
+   <button data-feature="المخزن"><span>🎒</span> المخزن</button>
+   <button data-feature="الملابس"><span>👕</span> الملابس</button>
+   <button data-feature="المتجر"><span>🛒</span> المتجر</button>
+   <button data-feature="الهاتف"><span>📱</span> الهاتف</button>
+   <button data-feature="الفريق"><span>👨‍👩‍👧</span> الفريق</button>
+   <button data-feature="الإعدادات"><span>⚙️</span> الإعدادات</button>
+  </nav>
  </section>
 
- <nav class="menu">
-  <button data-feature="الأصدقاء"><span>👥</span>الأصدقاء</button>
-  <button data-feature="المخزن"><span>🎒</span>المخزن</button>
-  <button data-feature="المهام"><span>📋</span>المهام</button>
-  <button data-feature="الفعاليات"><span>🎉</span>الفعاليات</button>
-  <button data-feature="الهاتف"><span>📱</span>الهاتف</button>
-  <button data-feature="المتجر"><span>🛒</span>المتجر</button>
-  <button data-feature="الملابس"><span>👕</span>الملابس</button>
- </nav>
-
  <footer class="bottom">
-  <div class="bottom-actions">
-   <button class="small-btn" id="settings">⚙ الإعدادات</button>
-   <button class="small-btn" id="team">👨‍👩‍👧 الفريق</button>
-   <button class="small-btn" id="developer">💬 المطور</button>
+  <div class="mode-area">
+   <div class="mode-title">وضع اللعب</div>
+   <button class="mode" id="mode">
+    🌍 عالم مفتوح
+    <small>دسوق - مصر</small>
+   </button>
   </div>
-  <button class="start" id="start">▶ ابدأ اللعب</button>
- </footer>
+
+  <div class="start-area">
+   <div class="bottom-tools">
+    <button class="tool" id="inventory" title="المخزن">🎒</button>
+    <button class="tool" id="shop" title="المتجر">🛒</button>
+    <button class="tool" id="settings" title="الإعدادات">⚙</button>
+   </div>
+   <button class="start" id="start">
+    ▶ ابدأ اللعب
+    <small>دخول العالم المفتوح</small>
+   </button>
+  </div>
+</footer>
 </main>
 
 <div class="notice" id="notice"></div>
 
 <script>
 const $=id=>document.getElementById(id);
-let player=null;
-let noticeTimer=null;
+let player=null,noticeTimer=null;
 
 function notify(message){
  const box=$("notice");
@@ -234,27 +348,14 @@ async function loadPlayer(){
   const data=await response.json();
   player=data.player;
 
-  if(!player){
-   location.replace("/login.html");
-   return;
-  }
-
-  if(player.is_guest){
-   location.replace("/account-setup.html");
-   return;
-  }
-
-  if(!player.character){
-   location.replace("/character.html");
-   return;
-  }
+  if(!player){location.replace("/login.html");return}
+  if(player.is_guest){location.replace("/account-setup.html");return}
+  if(!player.character){location.replace("/character.html");return}
 
   $("playerName").textContent=player.username||"لاعب";
   $("playerLevel").textContent="المستوى "+(player.level||1);
   $("coins").textContent=Number(player.coins||0).toLocaleString("en-US");
-
   applyCharacter(player.character);
-
  }catch(error){
   location.replace("/login.html");
  }
@@ -262,30 +363,33 @@ async function loadPlayer(){
 
 function applyCharacter(character){
  if(!character)return;
-
  const shirt=character.shirtColor||character.shirt;
- if(typeof shirt==="string" && /^#[0-9a-f]{3,8}$/i.test(shirt)){
-  document.querySelector(".torso").style.background=shirt;
+ if(typeof shirt==="string"&&/^#[0-9a-f]{3,8}$/i.test(shirt)){
+  document.querySelector(".torso").style.background=
+   "linear-gradient(90deg,#1d2934,"+shirt+",#1d2934)";
  }
-
  const hair=character.hairColor;
- if(typeof hair==="string" && /^#[0-9a-f]{3,8}$/i.test(hair)){
+ if(typeof hair==="string"&&/^#[0-9a-f]{3,8}$/i.test(hair)){
   document.querySelector(".hair").style.background=hair;
  }
 }
 
 document.querySelectorAll("[data-feature]").forEach(button=>{
  button.addEventListener("click",()=>{
-  notify("قسم "+button.dataset.feature+" سيتم تفعيله ضمن تطوير اللعبة.");
+  notify("قسم "+button.dataset.feature+" قيد التطوير.");
  });
 });
 
-$("settings").addEventListener("click",()=>{
- notify("إعدادات اللعبة قيد التجهيز.");
-});
-
-$("team").addEventListener("click",()=>{
- notify("نظام الفرق والأصدقاء قيد التجهيز.");
+["events","missions","friends","mail","addCoins","mode","inventory","shop","settings","topSettings"].forEach(id=>{
+ $(id).addEventListener("click",()=>{
+  const names={
+   events:"الفعاليات",missions:"المهام",friends:"الأصدقاء",
+   mail:"البريد",addCoins:"شراء العملات",mode:"وضع اللعب",
+   inventory:"المخزن",shop:"المتجر",settings:"الإعدادات",
+   topSettings:"الإعدادات"
+  };
+  notify("قسم "+names[id]+" قيد التطوير.");
+ });
 });
 
 $("developer").addEventListener("click",()=>{
@@ -295,14 +399,13 @@ $("developer").addEventListener("click",()=>{
 $("start").addEventListener("click",()=>{
  const button=$("start");
  button.disabled=true;
-
  let seconds=5;
- button.textContent="جاري الدخول "+seconds;
+ button.innerHTML="جاري الدخول "+seconds+"<small>استعد للعب</small>";
 
  const timer=setInterval(()=>{
   seconds--;
   if(seconds>0){
-   button.textContent="جاري الدخول "+seconds;
+   button.innerHTML="جاري الدخول "+seconds+"<small>استعد للعب</small>";
   }else{
    clearInterval(timer);
    location.href="/disouq-3d.html";
