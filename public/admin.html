@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MI ZONE - لوحة المطور</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:950px;margin:auto}
+h1{color:#e9b94b;text-align:center}
+.card{background:#1c2230;padding:20px;border-radius:14px;margin:15px 0}
+input,button,textarea{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
+input,textarea{background:#30394b;color:white}
+button{background:#d9a936;color:#111;font-weight:bold;cursor:pointer}
+button.secondary{background:#3b4b65;color:white}
+.hidden{display:none}
+.item{padding:12px;background:#30394b;border-radius:8px;margin:8px 0}
+small{color:#bbc5d5}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>MI ZONE</h1>
+<p style="text-align:center">لوحة تحكم المطور</p>
+
+<div class="card" id="login">
+<h2>تسجيل دخول المطور</h2>
+<input id="username" placeholder="اسم المطور">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="panel" class="hidden">
+<div class="card">
+<h2>مرحباً بك في لوحة المطور</h2>
+<button class="secondary" onclick="loadPlayers()">تحديث قائمة اللاعبين</button>
+<div id="players">اضغط تحديث لعرض اللاعبين</div>
+</div>
+
+<div class="card">
+<h2>التحكم في الموسيقى</h2>
+<input id="musicUrl" placeholder="رابط ملف الموسيقى">
+<label>مستوى الصوت</label>
+<input id="volume" type="number" min="0" max="100" value="50">
+<button onclick="saveMusic()">حفظ إعدادات الموسيقى</button>
+<p id="musicMsg"></p>
+</div>
+
+<div class="card">
+<h2>إضافة فعالية جديدة</h2>
+<input id="eventTitle" placeholder="اسم الفعالية">
+<textarea id="eventDescription" placeholder="وصف الفعالية"></textarea>
+<button onclick="addEvent()">إضافة الفعالية</button>
+<p id="eventMsg"></p>
+</div>
+
+<div class="card">
+<h2>الفعاليات</h2>
+<button class="secondary" onclick="loadEvents()">عرض الفعاليات</button>
+<div id="events"></div>
+</div>
+
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</div>
+</div>
+
+<script>
+async function api(url,options={}){
+ const response=await fetch(url,{
+  credentials:"same-origin",
+  headers:{"Content-Type":"application/json",...(options.headers||{})},
+  ...options
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"حدث خطأ");
+ return data;
+}
+
+async function login(){
+ const msg=document.getElementById("loginMsg");
+ msg.textContent="جاري تسجيل الدخول...";
+ try{
+  await api("/api/admin/login",{method:"POST",body:JSON.stringify({
+   username:document.getElementById("username").value,
+   password:document.getElementById("password").value
+  })});
+  showPanel();
+ }catch(e){msg.textContent=e.message;}
+}
+
+function showPanel(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("panel").classList.remove("hidden");
+ loadPlayers();
+ loadEvents();
+ loadMusic();
+}
+
+async function checkLogin(){
+ try{await api("/api/admin/me");showPanel();}catch(e){}
+}
+
+async function loadPlayers(){
+ const box=document.getElementById("players");
+ try{
+  const data=await api("/api/admin/players");
+  const players=data.players||data;
+  box.innerHTML="";
+  if(!players.length){box.textContent="لا يوجد لاعبون حتى الآن";return;}
+  players.forEach(p=>{
+   const div=document.createElement("div");
+   div.className="item";
+   div.textContent=(p.username||"لا يوجد اسم")+" | المستوى: "+(p.level??0)+" | العملات: "+(p.coins??0)+" | "+(p.is_banned?"محظور":"نشط");
+   box.appendChild(div);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+async function loadMusic(){
+ try{
+  const d=await api("/api/admin/music");
+  const m=d.music||d;
+  document.getElementById("musicUrl").value=m.music_url||"";
+  document.getElementById("volume").value=m.volume??50;
+ }catch(e){}
+}
+
+async function saveMusic(){
+ try{
+  await api("/api/admin/music",{method:"PUT",body:JSON.stringify({
+   music_url:document.getElementById("musicUrl").value,
+   volume:Number(document.getElementById("volume").value)
+  })});
+  document.getElementById("musicMsg").textContent="تم حفظ الإعدادات";
+ }catch(e){document.getElementById("musicMsg").textContent=e.message;}
+}
+
+async function addEvent(){
+ try{
+  await api("/api/admin/events",{method:"POST",body:JSON.stringify({
+   title:document.getElementById("eventTitle").value,
+   description:document.getElementById("eventDescription").value
+  })});
+  document.getElementById("eventMsg").textContent="تمت إضافة الفعالية";
+  loadEvents();
+ }catch(e){document.getElementById("eventMsg").textContent=e.message;}
+}
+
+async function loadEvents(){
+ try{
+  const d=await api("/api/admin/events");
+  const events=d.events||d;
+  const box=document.getElementById("events");
+  box.innerHTML="";
+  if(!events.length){box.textContent="لا توجد فعاليات";return;}
+  events.forEach(ev=>{
+   const div=document.createElement("div");
+   div.className="item";
+   const title=document.createElement("strong");
+   title.textContent=ev.title;
+   const desc=document.createElement("p");
+   desc.textContent=ev.description||"";
+   div.append(title,desc);
+   box.appendChild(div);
+  });
+ }catch(e){document.getElementById("events").textContent=e.message;}
+}
+
+async function logout(){
+ try{await api("/api/admin/logout",{method:"POST"});}catch(e){}
+ location.reload();
+}
+
+checkLogin();
+</script>
+</body>
+</html>
