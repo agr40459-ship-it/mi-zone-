@@ -11,43 +11,38 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
 // ==========================================
-// MI ZONE - MAIN SERVER
+// MI ZONE - PRODUCTION SERVER
 // ==========================================
 
 const app = express();
 const server = http.createServer(app);
 
-const io = new Server(server, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"]
-  }
-});
-
 app.set("trust proxy", 1);
+
+const io = new Server(server, {
+  // اللعبة مستضافة على نفس النطاق؛ لا نحتاج CORS مفتوحًا.
+  serveClient: true
+});
 
 app.use(helmet({
   contentSecurityPolicy: false
 }));
 
-app.use(express.json({
-  limit: "1mb"
-}));
+app.use(express.json({ limit: "1mb" }));
 
 // ==========================================
-// ENVIRONMENT VARIABLES
+// ENVIRONMENT
 // ==========================================
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is missing");
-}
-
-if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-  throw new Error("Admin credentials are missing");
-}
-
-if (!process.env.SESSION_SECRET) {
-  throw new Error("SESSION_SECRET is missing");
+for (const key of [
+  "DATABASE_URL",
+  "ADMIN_USERNAME",
+  "ADMIN_PASSWORD",
+  "SESSION_SECRET"
+]) {
+  if (!process.env[key]) {
+    throw new Error(`${key} is missing`);
+  }
 }
 
 // ==========================================
@@ -58,7 +53,10 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL.includes("localhost")
     ? false
-    : undefined
+    : undefined,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
 });
 
 pool.on("error", error => {
@@ -71,7 +69,7 @@ pool.on("error", error => {
 
 const PgSession = connectPgSimple(session);
 
-app.use(session({
+const sessionMiddleware = session({
   name: "mi_zone.sid",
   store: new PgSession({
     pool,
@@ -87,15 +85,58 @@ app.use(session({
     sameSite: "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000
   }
-}));
+});
+
+app.use(sessionMiddleware);
+
+// مشاركة جلسة تسجيل الدخول مع Socket.IO
+io.engine.use(sessionMiddleware);
+
+// ==========================================
+// BASIC REQUEST PROTECTION
+// ==========================================
+
+app.use((req, res, next) => {
+  const unsafe = ["POST", "PUT", "PATCH", "DELETE"];
+
+  if (
+    req.path.startsWith("/api/") &&
+    unsafe.includes(req.method)
+  ) {
+    const origin = req.get("origin");
+
+    if (origin) {
+      try {
+        const requestOrigin = new URL(origin).origin;
+        const expectedOrigin = `${req.protocol}://${req.get("host")}`;
+
+        if (requestOrigin !== expectedOrigin) {
+          return res.status(403).json({
+            error: "الطلب من مصدر غير مسموح"
+          });
+        }
+      } catch {
+        return res.status(403).json({
+          error: "مصدر الطلب غير صالح"
+        });
+      }
+    }
+
+    if (req.get("sec-fetch-site") === "cross-site") {
+      return res.status(403).json({
+        error: "الطلب غير مسموح"
+      });
+    }
+  }
+
+  next();
+});
 
 // ==========================================
 // STATIC FILES
 // ==========================================
 
-app.use(express.static(
-  path.join(__dirname, "public")
-));
+app.use(express.static(path.join(__dirname, "public")));
 
 // ==========================================
 // RATE LIMITING
@@ -105,25 +146,28 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  message: { error: "محاولات كثيرة. حاول لاحقاً." }
 });
 
 const guestLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  message: { error: "محاولات دخول الضيف كثيرة. حاول لاحقاً." }
 });
 
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  message: { error: "محاولات كثيرة. حاول لاحقاً." }
 });
 
 // ==========================================
-// AUTH HELPERS
+// HELPERS
 // ==========================================
 
 function requirePlayer(req, res, next) {
@@ -133,7 +177,39 @@ function requirePlayer(req, res, next) {
     });
   }
 
-  next();
+  pool.query(
+    `SELECT id, username, is_guest, is_banned,
+            level, coins, avatar, character
+     FROM players
+     WHERE id = $1`,
+    [req.session.playerId]
+  ).then(result => {
+    const player = result.rows[0];
+
+    if (!player) {
+      return req.session.destroy(() => {
+        res.status(401).json({
+          error: "الحساب غير موجود"
+        });
+      });
+    }
+
+    if (player.is_banned) {
+      return req.session.destroy(() => {
+        res.status(403).json({
+          error: "هذا الحساب موقوف"
+        });
+      });
+    }
+
+    req.player = player;
+    next();
+  }).catch(error => {
+    console.error("Player authentication error:", error);
+    res.status(500).json({
+      error: "تعذر التحقق من الحساب"
+    });
+  });
 }
 
 function requireAdmin(req, res, next) {
@@ -198,6 +274,55 @@ function publicPlayer(player) {
   };
 }
 
+function validUsername(username) {
+  return /^[a-zA-Z0-9_]{3,20}$/.test(username);
+}
+
+function validPassword(password) {
+  return password.length >= 8 && password.length <= 100;
+}
+
+// فحص حجم وعمق بيانات الشخصية دون فرض شكل واحد عليها
+function validCharacter(value, depth = 0) {
+  if (depth > 8) return false;
+
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "boolean"
+  ) {
+    return true;
+  }
+
+  if (typeof value === "number") {
+    return Number.isFinite(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.length <= 100 &&
+      value.every(item => validCharacter(item, depth + 1));
+  }
+
+  if (typeof value === "object") {
+    const keys = Object.keys(value);
+
+    if (keys.length > 100) return false;
+
+    for (const key of keys) {
+      if (
+        ["__proto__", "prototype", "constructor"].includes(key) ||
+        !validCharacter(value[key], depth + 1)
+      ) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  return false;
+}
+
 // ==========================================
 // DATABASE INITIALIZATION
 // ==========================================
@@ -233,7 +358,7 @@ async function initializeDatabase() {
     );
   `);
 
-  // إضافة أعمدة جديدة دون حذف بيانات اللاعبين القديمة
+  // ترقيات آمنة: لا تحذف أو تعيد إنشاء بيانات اللاعبين.
   await pool.query(`
     ALTER TABLE players
     ADD COLUMN IF NOT EXISTS is_guest
@@ -258,52 +383,44 @@ async function initializeDatabase() {
 // GUEST LOGIN
 // ==========================================
 
-app.post(
-  "/api/auth/guest",
-  guestLimiter,
-  async (req, res) => {
-    try {
-      const guestUsername =
-        "guest_" + crypto.randomBytes(6).toString("hex");
+app.post("/api/auth/guest", guestLimiter, async (req, res) => {
+  try {
+    const username =
+      "guest_" + crypto.randomBytes(8).toString("hex");
 
-      const randomPassword =
-        crypto.randomBytes(32).toString("hex");
+    const password =
+      crypto.randomBytes(32).toString("hex");
 
-      const passwordHash =
-        await bcrypt.hash(randomPassword, 12);
+    const hash = await bcrypt.hash(password, 12);
 
-      const result = await pool.query(
-        `INSERT INTO players
-          (username, password_hash, is_guest)
-         VALUES ($1, $2, TRUE)
-         RETURNING
-          id, username, level, coins, avatar,
-          is_guest, character`,
-        [guestUsername, passwordHash]
-      );
+    const result = await pool.query(
+      `INSERT INTO players
+        (username, password_hash, is_guest)
+       VALUES ($1, $2, TRUE)
+       RETURNING id, username, level, coins, avatar,
+                 is_guest, character`,
+      [username, hash]
+    );
 
-      const player = result.rows[0];
+    const player = result.rows[0];
 
-      await regeneratePlayerSession(req, player.id);
+    await regeneratePlayerSession(req, player.id);
 
-      res.status(201).json({
-        success: true,
-        is_guest: true,
-        player: publicPlayer(player)
-      });
-
-    } catch (error) {
-      console.error("Guest login error:", error);
-
-      res.status(500).json({
-        error: "تعذر الدخول كضيف"
-      });
-    }
+    res.status(201).json({
+      success: true,
+      is_guest: true,
+      player: publicPlayer(player)
+    });
+  } catch (error) {
+    console.error("Guest login error:", error);
+    res.status(500).json({
+      error: "تعذر الدخول كضيف"
+    });
   }
-);
+});
 
 // ==========================================
-// CONVERT GUEST TO PERMANENT ACCOUNT
+// CLAIM GUEST ACCOUNT
 // ==========================================
 
 app.post(
@@ -312,44 +429,40 @@ app.post(
   loginLimiter,
   async (req, res) => {
     try {
-      const username =
-        String(req.body.username || "").trim();
+      if (!req.player.is_guest) {
+        return res.status(409).json({
+          error: "هذا الحساب ليس حساب ضيف"
+        });
+      }
 
-      const password =
-        String(req.body.password || "");
+      const username = String(req.body.username || "").trim();
+      const password = String(req.body.password || "");
 
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+      if (!validUsername(username)) {
         return res.status(400).json({
           error: "اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً أو رقماً"
         });
       }
 
-      if (password.length < 8 || password.length > 100) {
+      if (!validPassword(password)) {
         return res.status(400).json({
           error: "كلمة المرور يجب أن تكون 8 أحرف على الأقل"
         });
       }
 
-      const passwordHash =
-        await bcrypt.hash(password, 12);
+      const hash = await bcrypt.hash(password, 12);
 
       const result = await pool.query(
         `UPDATE players
-         SET
-           username = $1,
-           password_hash = $2,
-           is_guest = FALSE
+         SET username = $1,
+             password_hash = $2,
+             is_guest = FALSE
          WHERE id = $3
            AND is_guest = TRUE
            AND is_banned = FALSE
-         RETURNING
-           id, username, level, coins, avatar,
-           is_guest, character`,
-        [
-          username,
-          passwordHash,
-          req.session.playerId
-        ]
+         RETURNING id, username, level, coins, avatar,
+                   is_guest, character`,
+        [username, hash, req.session.playerId]
       );
 
       if (!result.rows[0]) {
@@ -362,16 +475,14 @@ app.post(
         success: true,
         player: publicPlayer(result.rows[0])
       });
-
     } catch (error) {
       if (error.code === "23505") {
         return res.status(409).json({
-          error: "اسم المستخدم مستخدم بالفعل، اختر اسماً آخر"
+          error: "اسم المستخدم مستخدم بالفعل"
         });
       }
 
       console.error("Guest conversion error:", error);
-
       res.status(500).json({
         error: "تعذر تحويل حساب الضيف"
       });
@@ -380,174 +491,116 @@ app.post(
 );
 
 // ==========================================
-// REGISTER NORMAL ACCOUNT
+// REGISTER
 // ==========================================
 
-app.post(
-  "/api/auth/register",
-  loginLimiter,
-  async (req, res) => {
-    try {
-      const username =
-        String(req.body.username || "").trim();
+app.post("/api/auth/register", loginLimiter, async (req, res) => {
+  try {
+    const username = String(req.body.username || "").trim();
+    const password = String(req.body.password || "");
 
-      const password =
-        String(req.body.password || "");
-
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-        return res.status(400).json({
-          error: "اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً أو رقماً"
-        });
-      }
-
-      if (password.length < 8 || password.length > 100) {
-        return res.status(400).json({
-          error: "كلمة المرور يجب أن تكون 8 أحرف على الأقل"
-        });
-      }
-
-      const hash = await bcrypt.hash(password, 12);
-
-      const result = await pool.query(
-        `INSERT INTO players
-          (username, password_hash, is_guest)
-         VALUES ($1, $2, FALSE)
-         RETURNING
-          id, username, level, coins, avatar,
-          is_guest, character`,
-        [username, hash]
-      );
-
-      const player = result.rows[0];
-
-      await regeneratePlayerSession(req, player.id);
-
-      res.status(201).json({
-        success: true,
-        player: publicPlayer(player)
-      });
-
-    } catch (error) {
-      if (error.code === "23505") {
-        return res.status(409).json({
-          error: "اسم المستخدم مستخدم بالفعل"
-        });
-      }
-
-      console.error("Register error:", error);
-
-      res.status(500).json({
-        error: "حدث خطأ في إنشاء الحساب"
+    if (!validUsername(username)) {
+      return res.status(400).json({
+        error: "اسم المستخدم يجب أن يكون من 3 إلى 20 حرفاً أو رقماً"
       });
     }
-  }
-);
 
-// ==========================================
-// NORMAL LOGIN
-// ==========================================
-
-app.post(
-  "/api/auth/login",
-  loginLimiter,
-  async (req, res) => {
-    try {
-      const username =
-        String(req.body.username || "").trim();
-
-      const password =
-        String(req.body.password || "");
-
-      const result = await pool.query(
-        "SELECT * FROM players WHERE username = $1",
-        [username]
-      );
-
-      const player = result.rows[0];
-
-      if (
-        !player ||
-        !(await bcrypt.compare(password, player.password_hash))
-      ) {
-        return res.status(401).json({
-          error: "اسم المستخدم أو كلمة المرور غير صحيحة"
-        });
-      }
-
-      if (player.is_banned) {
-        return res.status(403).json({
-          error: "هذا الحساب موقوف"
-        });
-      }
-
-      await regeneratePlayerSession(req, player.id);
-
-      res.json({
-        success: true,
-        player: publicPlayer(player)
-      });
-
-    } catch (error) {
-      console.error("Login error:", error);
-
-      res.status(500).json({
-        error: "تعذر تسجيل الدخول"
+    if (!validPassword(password)) {
+      return res.status(400).json({
+        error: "كلمة المرور يجب أن تكون 8 أحرف على الأقل"
       });
     }
+
+    const hash = await bcrypt.hash(password, 12);
+
+    const result = await pool.query(
+      `INSERT INTO players
+        (username, password_hash, is_guest)
+       VALUES ($1, $2, FALSE)
+       RETURNING id, username, level, coins, avatar,
+                 is_guest, character`,
+      [username, hash]
+    );
+
+    const player = result.rows[0];
+
+    await regeneratePlayerSession(req, player.id);
+
+    res.status(201).json({
+      success: true,
+      player: publicPlayer(player)
+    });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        error: "اسم المستخدم مستخدم بالفعل"
+      });
+    }
+
+    console.error("Register error:", error);
+    res.status(500).json({
+      error: "حدث خطأ في إنشاء الحساب"
+    });
   }
-);
+});
+
+// ==========================================
+// LOGIN
+// ==========================================
+
+app.post("/api/auth/login", loginLimiter, async (req, res) => {
+  try {
+    const username = String(req.body.username || "").trim();
+    const password = String(req.body.password || "");
+
+    const result = await pool.query(
+      "SELECT * FROM players WHERE username = $1",
+      [username]
+    );
+
+    const player = result.rows[0];
+
+    if (
+      !player ||
+      !(await bcrypt.compare(password, player.password_hash))
+    ) {
+      return res.status(401).json({
+        error: "اسم المستخدم أو كلمة المرور غير صحيحة"
+      });
+    }
+
+    if (player.is_banned) {
+      return res.status(403).json({
+        error: "هذا الحساب موقوف"
+      });
+    }
+
+    await regeneratePlayerSession(req, player.id);
+
+    res.json({
+      success: true,
+      player: publicPlayer(player)
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({
+      error: "تعذر تسجيل الدخول"
+    });
+  }
+});
 
 // ==========================================
 // CURRENT PLAYER
 // ==========================================
 
-app.get(
-  "/api/auth/me",
-  requirePlayer,
-  async (req, res) => {
-    try {
-      const result = await pool.query(
-        `SELECT
-          id, username, level, coins, avatar,
-          is_guest, character, is_banned
-         FROM players
-         WHERE id = $1`,
-        [req.session.playerId]
-      );
-
-      const player = result.rows[0];
-
-      if (!player) {
-        return res.status(404).json({
-          error: "الحساب غير موجود"
-        });
-      }
-
-      if (player.is_banned) {
-        req.session.destroy(() => {});
-        return res.status(403).json({
-          error: "هذا الحساب موقوف"
-        });
-      }
-
-      delete player.is_banned;
-
-      res.json({
-        player
-      });
-
-    } catch (error) {
-      console.error("Player info error:", error);
-
-      res.status(500).json({
-        error: "تعذر تحميل الحساب"
-      });
-    }
-  }
-);
+app.get("/api/auth/me", requirePlayer, (req, res) => {
+  res.json({
+    player: publicPlayer(req.player)
+  });
+});
 
 // ==========================================
-// SAVE PLAYER CHARACTER
+// SAVE CHARACTER
 // ==========================================
 
 app.put(
@@ -560,7 +613,8 @@ app.put(
       if (
         !character ||
         typeof character !== "object" ||
-        Array.isArray(character)
+        Array.isArray(character) ||
+        !validCharacter(character)
       ) {
         return res.status(400).json({
           error: "بيانات الشخصية غير صحيحة"
@@ -569,7 +623,7 @@ app.put(
 
       const characterData = JSON.stringify(character);
 
-      if (characterData.length > 10000) {
+      if (Buffer.byteLength(characterData, "utf8") > 10000) {
         return res.status(400).json({
           error: "بيانات الشخصية كبيرة جداً"
         });
@@ -580,10 +634,7 @@ app.put(
          SET character = $1::jsonb
          WHERE id = $2
          RETURNING id, username, character`,
-        [
-          characterData,
-          req.session.playerId
-        ]
+        [characterData, req.session.playerId]
       );
 
       if (!result.rows[0]) {
@@ -596,10 +647,8 @@ app.put(
         success: true,
         player: result.rows[0]
       });
-
     } catch (error) {
       console.error("Character save error:", error);
-
       res.status(500).json({
         error: "تعذر حفظ الشخصية"
       });
@@ -619,11 +668,13 @@ app.post("/api/auth/logout", (req, res) => {
       });
     }
 
-    res.clearCookie("mi_zone.sid");
-
-    res.json({
-      success: true
+    res.clearCookie("mi_zone.sid", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: "auto"
     });
+
+    res.json({ success: true });
   });
 });
 
@@ -636,11 +687,8 @@ app.post(
   adminLimiter,
   async (req, res) => {
     try {
-      const username =
-        String(req.body.username || "");
-
-      const password =
-        String(req.body.password || "");
+      const username = String(req.body.username || "");
+      const password = String(req.body.password || "");
 
       const validUser =
         safeEqual(username, process.env.ADMIN_USERNAME);
@@ -660,10 +708,8 @@ app.post(
         success: true,
         username
       });
-
     } catch (error) {
       console.error("Admin login error:", error);
-
       res.status(500).json({
         error: "تعذر إنشاء جلسة الدخول"
       });
@@ -675,71 +721,56 @@ app.post(
 // ADMIN SESSION
 // ==========================================
 
-app.get(
-  "/api/admin/me",
-  requireAdmin,
-  (req, res) => {
-    res.json({
-      authenticated: true,
-      username: req.session.adminUsername
-    });
-  }
-);
+app.get("/api/admin/me", requireAdmin, (req, res) => {
+  res.json({
+    authenticated: true,
+    username: req.session.adminUsername
+  });
+});
 
-app.post(
-  "/api/admin/logout",
-  requireAdmin,
-  (req, res) => {
-    req.session.destroy(error => {
-      if (error) {
-        return res.status(500).json({
-          error: "تعذر تسجيل الخروج"
-        });
-      }
-
-      res.clearCookie("mi_zone.sid");
-
-      res.json({
-        success: true
-      });
-    });
-  }
-);
-
-// ==========================================
-// ADMIN - PLAYERS
-// ==========================================
-
-app.get(
-  "/api/admin/players",
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const result = await pool.query(`
-        SELECT
-          id, username, level, coins, avatar,
-          is_guest, character, is_banned, created_at
-        FROM players
-        ORDER BY id DESC
-        LIMIT 500
-      `);
-
-      res.json({
-        players: result.rows
-      });
-
-    } catch (error) {
-      console.error("Admin players error:", error);
-
-      res.status(500).json({
-        error: "تعذر تحميل اللاعبين"
+app.post("/api/admin/logout", requireAdmin, (req, res) => {
+  req.session.destroy(error => {
+    if (error) {
+      return res.status(500).json({
+        error: "تعذر تسجيل الخروج"
       });
     }
-  }
-);
+
+    res.clearCookie("mi_zone.sid", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: "auto"
+    });
+
+    res.json({ success: true });
+  });
+});
 
 // ==========================================
-// ADMIN - EDIT PLAYER
+// ADMIN PLAYERS
+// ==========================================
+
+app.get("/api/admin/players", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, username, level, coins, avatar,
+             is_guest, character, is_banned, created_at
+      FROM players
+      ORDER BY id DESC
+      LIMIT 500
+    `);
+
+    res.json({ players: result.rows });
+  } catch (error) {
+    console.error("Admin players error:", error);
+    res.status(500).json({
+      error: "تعذر تحميل اللاعبين"
+    });
+  }
+});
+
+// ==========================================
+// ADMIN EDIT PLAYER
 // ==========================================
 
 app.patch(
@@ -748,12 +779,7 @@ app.patch(
   async (req, res) => {
     try {
       const id = Number(req.params.id);
-
-      const {
-        level,
-        coins,
-        is_banned
-      } = req.body;
+      const { level, coins, is_banned } = req.body;
 
       if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({
@@ -790,13 +816,11 @@ app.patch(
 
       const result = await pool.query(
         `UPDATE players
-         SET
-           level = COALESCE($1, level),
-           coins = COALESCE($2, coins),
-           is_banned = COALESCE($3, is_banned)
+         SET level = COALESCE($1, level),
+             coins = COALESCE($2, coins),
+             is_banned = COALESCE($3, is_banned)
          WHERE id = $4
-         RETURNING
-           id, username, level, coins, is_banned`,
+         RETURNING id, username, level, coins, is_banned`,
         [
           level === undefined ? null : Number(level),
           coins === undefined ? null : Number(coins),
@@ -811,13 +835,9 @@ app.patch(
         });
       }
 
-      res.json({
-        player: result.rows[0]
-      });
-
+      res.json({ player: result.rows[0] });
     } catch (error) {
       console.error("Admin edit player error:", error);
-
       res.status(500).json({
         error: "تعذر تعديل اللاعب"
       });
@@ -826,178 +846,126 @@ app.patch(
 );
 
 // ==========================================
-// ADMIN - MUSIC
+// ADMIN MUSIC
 // ==========================================
 
-app.get(
-  "/api/admin/music",
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const result = await pool.query(
-        `SELECT setting_value
-         FROM game_settings
-         WHERE setting_key = 'music'`
-      );
+app.get("/api/admin/music", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT setting_value
+       FROM game_settings
+       WHERE setting_key = 'music'`
+    );
 
-      res.json({
-        music: result.rows[0]?.setting_value || {}
-      });
+    res.json({
+      music: result.rows[0]?.setting_value || {}
+    });
+  } catch (error) {
+    console.error("Music load error:", error);
+    res.status(500).json({
+      error: "تعذر تحميل إعدادات الموسيقى"
+    });
+  }
+});
 
-    } catch (error) {
-      console.error("Music load error:", error);
+app.put("/api/admin/music", requireAdmin, async (req, res) => {
+  try {
+    const enabled = req.body.enabled;
 
-      res.status(500).json({
-        error: "تعذر تحميل إعدادات الموسيقى"
+    if (typeof enabled !== "boolean") {
+      return res.status(400).json({
+        error: "حالة الموسيقى غير صحيحة"
       });
     }
-  }
-);
 
-app.put(
-  "/api/admin/music",
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const enabled = Boolean(req.body.enabled);
+    const rawVolume = Number(req.body.volume ?? 50);
 
-      const rawVolume = Number(req.body.volume ?? 50);
-
-      if (!Number.isFinite(rawVolume)) {
-        return res.status(400).json({
-          error: "مستوى الصوت غير صحيح"
-        });
-      }
-
-      const volume = Math.max(
-        0,
-        Math.min(100, rawVolume)
-      );
-
-      const track =
-        String(req.body.track || "").slice(0, 500);
-
-      const music = {
-        enabled,
-        volume,
-        track
-      };
-
-      await pool.query(
-        `INSERT INTO game_settings
-          (setting_key, setting_value, updated_at)
-         VALUES ('music', $1, NOW())
-         ON CONFLICT (setting_key)
-         DO UPDATE SET
-           setting_value = $1,
-           updated_at = NOW()`,
-        [JSON.stringify(music)]
-      );
-
-      res.json({
-        success: true,
-        music
-      });
-
-    } catch (error) {
-      console.error("Music save error:", error);
-
-      res.status(500).json({
-        error: "تعذر حفظ إعدادات الموسيقى"
+    if (!Number.isFinite(rawVolume)) {
+      return res.status(400).json({
+        error: "مستوى الصوت غير صحيح"
       });
     }
+
+    const volume = Math.max(0, Math.min(100, rawVolume));
+    const track = String(req.body.track || "").slice(0, 500);
+
+    const music = { enabled, volume, track };
+
+    await pool.query(
+      `INSERT INTO game_settings
+        (setting_key, setting_value, updated_at)
+       VALUES ('music', $1, NOW())
+       ON CONFLICT (setting_key)
+       DO UPDATE SET setting_value = $1, updated_at = NOW()`,
+      [JSON.stringify(music)]
+    );
+
+    res.json({ success: true, music });
+  } catch (error) {
+    console.error("Music save error:", error);
+    res.status(500).json({
+      error: "تعذر حفظ إعدادات الموسيقى"
+    });
   }
-);
+});
 
 // ==========================================
-// ADMIN - EVENTS
+// ADMIN EVENTS
 // ==========================================
 
-app.get(
-  "/api/admin/events",
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const result = await pool.query(
-        `SELECT *
-         FROM game_events
-         ORDER BY created_at DESC
-         LIMIT 200`
-      );
+app.get("/api/admin/events", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM game_events
+       ORDER BY created_at DESC
+       LIMIT 200`
+    );
 
-      res.json({
-        events: result.rows
-      });
+    res.json({ events: result.rows });
+  } catch (error) {
+    console.error("Events load error:", error);
+    res.status(500).json({
+      error: "تعذر تحميل الفعاليات"
+    });
+  }
+});
 
-    } catch (error) {
-      console.error("Events load error:", error);
+app.post("/api/admin/events", requireAdmin, async (req, res) => {
+  try {
+    const title = String(req.body.title || "").trim().slice(0, 120);
+    const description = String(req.body.description || "").slice(0, 3000);
+    const reward = Number(req.body.reward ?? 0);
+    const startsAt = req.body.starts_at || null;
+    const endsAt = req.body.ends_at || null;
 
-      res.status(500).json({
-        error: "تعذر تحميل الفعاليات"
+    if (!title) {
+      return res.status(400).json({
+        error: "اكتب اسم الفعالية"
       });
     }
-  }
-);
 
-app.post(
-  "/api/admin/events",
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const title =
-        String(req.body.title || "").trim().slice(0, 120);
-
-      const description =
-        String(req.body.description || "").slice(0, 3000);
-
-      const reward =
-        Number(req.body.reward || 0);
-
-      const startsAt =
-        req.body.starts_at || null;
-
-      const endsAt =
-        req.body.ends_at || null;
-
-      if (!title) {
-        return res.status(400).json({
-          error: "اكتب اسم الفعالية"
-        });
-      }
-
-      if (!Number.isFinite(reward) || reward < 0) {
-        return res.status(400).json({
-          error: "المكافأة غير صحيحة"
-        });
-      }
-
-      const result = await pool.query(
-        `INSERT INTO game_events
-          (title, description, reward, starts_at, ends_at, active)
-         VALUES ($1, $2, $3, $4, $5, FALSE)
-         RETURNING *`,
-        [
-          title,
-          description,
-          reward,
-          startsAt,
-          endsAt
-        ]
-      );
-
-      res.status(201).json({
-        event: result.rows[0]
-      });
-
-    } catch (error) {
-      console.error("Event create error:", error);
-
-      res.status(500).json({
-        error: "تعذر إنشاء الفعالية"
+    if (!Number.isSafeInteger(reward) || reward < 0) {
+      return res.status(400).json({
+        error: "المكافأة غير صحيحة"
       });
     }
+
+    const result = await pool.query(
+      `INSERT INTO game_events
+        (title, description, reward, starts_at, ends_at, active)
+       VALUES ($1, $2, $3, $4, $5, FALSE)
+       RETURNING *`,
+      [title, description, reward, startsAt, endsAt]
+    );
+
+    res.status(201).json({ event: result.rows[0] });
+  } catch (error) {
+    console.error("Event create error:", error);
+    res.status(500).json({
+      error: "تعذر إنشاء الفعالية"
+    });
   }
-);
+});
 
 app.patch(
   "/api/admin/events/:id",
@@ -1030,13 +998,9 @@ app.patch(
         });
       }
 
-      res.json({
-        event: result.rows[0]
-      });
-
+      res.json({ event: result.rows[0] });
     } catch (error) {
       console.error("Event update error:", error);
-
       res.status(500).json({
         error: "تعذر تعديل الفعالية"
       });
@@ -1070,13 +1034,9 @@ app.delete(
         });
       }
 
-      res.json({
-        success: true
-      });
-
+      res.json({ success: true });
     } catch (error) {
       console.error("Event delete error:", error);
-
       res.status(500).json({
         error: "تعذر حذف الفعالية"
       });
@@ -1097,7 +1057,6 @@ app.get("/health", async (req, res) => {
       game: "MI ZONE",
       database: "connected"
     });
-
   } catch (error) {
     res.status(503).json({
       status: "error",
@@ -1108,15 +1067,48 @@ app.get("/health", async (req, res) => {
 });
 
 // ==========================================
-// MULTIPLAYER
+// AUTHENTICATED MULTIPLAYER
 // ==========================================
 
 const rooms = new Map();
 const MAX_PLAYERS = 20;
 
+io.use(async (socket, next) => {
+  try {
+    const playerId = socket.request.session?.playerId;
+
+    if (!playerId) {
+      return next(new Error("يجب تسجيل الدخول أولاً"));
+    }
+
+    const result = await pool.query(
+      `SELECT id, username, is_banned
+       FROM players
+       WHERE id = $1`,
+      [playerId]
+    );
+
+    const player = result.rows[0];
+
+    if (!player || player.is_banned) {
+      return next(new Error("الحساب غير متاح"));
+    }
+
+    socket.data.player = {
+      id: player.id,
+      username: player.username
+    };
+
+    next();
+  } catch (error) {
+    console.error("Socket authentication error:", error);
+    next(new Error("تعذر التحقق من الحساب"));
+  }
+});
+
 io.on("connection", socket => {
 
-  socket.on("joinGame", playerName => {
+  socket.on("joinGame", () => {
     if (socket.data.room) return;
 
     const roomName = "disouq-city";
@@ -1133,9 +1125,11 @@ io.on("connection", socket => {
       return;
     }
 
+    // الاسم يأتي من قاعدة البيانات وليس من جهاز اللاعب.
     const player = {
       id: socket.id,
-      name: String(playerName || "Player").slice(0, 20),
+      playerId: socket.data.player.id,
+      name: socket.data.player.username,
       x: 0,
       y: 0,
       z: 0,
@@ -1145,6 +1139,8 @@ io.on("connection", socket => {
     players.set(socket.id, player);
 
     socket.data.room = roomName;
+    socket.data.lastMove = 0;
+
     socket.join(roomName);
 
     socket.emit("joinedGame", {
@@ -1160,10 +1156,20 @@ io.on("connection", socket => {
   socket.on("playerMove", position => {
     const roomName = socket.data.room;
 
-    if (!roomName || !position) return;
+    if (!roomName || !position || typeof position !== "object") {
+      return;
+    }
+
+    const now = Date.now();
+
+    // الحد من الرسائل المتكررة بسرعة كبيرة.
+    if (now - (socket.data.lastMove || 0) < 50) {
+      return;
+    }
+
+    socket.data.lastMove = now;
 
     const players = rooms.get(roomName);
-
     const player = players?.get(socket.id);
 
     if (!player) return;
@@ -1178,7 +1184,8 @@ io.on("connection", socket => {
 
     if (
       Math.abs(x) > 10000 ||
-      Math.abs(z) > 10000
+      Math.abs(z) > 10000 ||
+      Math.abs(rotation) > 100000
     ) {
       return;
     }
@@ -1206,10 +1213,7 @@ io.on("connection", socket => {
 
     players.delete(socket.id);
 
-    socket.to(roomName).emit(
-      "playerLeft",
-      socket.id
-    );
+    socket.to(roomName).emit("playerLeft", socket.id);
 
     if (players.size === 0) {
       rooms.delete(roomName);
@@ -1232,9 +1236,9 @@ async function startServer() {
       console.log("MI ZONE SERVER IS RUNNING");
       console.log("PORT:", PORT);
       console.log("DATABASE: CONNECTED");
+      console.log("MULTIPLAYER: SESSION PROTECTED");
       console.log("--------------------------------");
     });
-
   } catch (error) {
     console.error("MI ZONE STARTUP FAILED:", error);
     process.exit(1);
