@@ -2,28 +2,33 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MI ZONE - Character Creator</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151d;color:white;font-family:Arial;overflow:hidden}
 header{height:58px;background:#1b222c;border-bottom:1px solid #c49b4c;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
 .logo{font-size:24px;font-weight:900;color:#eac46d;letter-spacing:2px}
-.screen{height:calc(100dvh - 58px);display:grid;grid-template-columns:1fr 350px;gap:12px;padding:12px}
-.preview{position:relative;background:radial-gradient(ellipse at center,#657080,#202a37 70%,#11151b);border:1px solid #536071;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+.screen{height:calc(100dvh - 58px);display:grid;grid-template-columns:1fr 370px;gap:12px;padding:12px}
+.preview{position:relative;background:radial-gradient(ellipse at center,#657080,#202a37 70%,#11151b);border:1px solid #536071;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 .preview:before{content:"";position:absolute;bottom:10%;width:240px;height:30px;background:#0007;border-radius:50%;filter:blur(12px)}
-.character{position:relative;width:180px;height:410px;z-index:2;display:flex;align-items:center;flex-direction:column;transform:scale(var(--scale,1));transition:transform .2s}
-.head{width:76px;height:88px;border-radius:45% 45% 48% 48%;background:var(--skin,#c58d67);position:relative;margin-top:10px;box-shadow:inset -9px -5px 12px #0003}
-.hair{position:absolute;top:-7px;left:-2px;width:80px;height:32px;border-radius:50% 50% 20% 20%;background:var(--hair,#24201e)}
-.eye{position:absolute;top:42px;width:8px;height:5px;border-radius:50%;background:#24201d}
+.character{position:relative;width:180px;height:410px;z-index:2;display:flex;align-items:center;flex-direction:column;transform:scale(.85);transform-style:preserve-3d}
+.head{width:76px;height:88px;border-radius:var(--face,45% 45% 48% 48%);background:var(--skin,#c58d67);position:relative;margin-top:10px;box-shadow:inset -9px -5px 12px #0003;transition:.2s}
+.hair{position:absolute;top:-7px;left:-2px;width:80px;height:32px;border-radius:var(--hairshape,50% 50% 20% 20%);background:var(--hair,#24201e);transition:.2s}
+.hair.short:after{content:"";position:absolute;top:13px;left:-3px;width:85px;height:15px;background:inherit;border-radius:30%}
+.hair.spiky{clip-path:polygon(0 30%,12% 0,25% 25%,38% 0,52% 25%,68% 0,82% 30%,100% 20%,100% 100%,0 100%)}
+.hair.long{height:75px;width:88px;left:-6px;border-radius:45% 45% 15% 15%;z-index:-1}
+.hair.bun:before{content:"";position:absolute;top:-16px;left:24px;width:30px;height:28px;background:inherit;border-radius:50%}
+.eye{position:absolute;top:42px;width:9px;height:5px;border-radius:50%;background:#24201d;transition:.2s}
 .eye.a{right:17px}.eye.b{left:17px}
+.eyes-wide .eye{width:11px;height:8px}
+.eyes-narrow .eye{width:12px;height:3px}
 .nose{position:absolute;top:46px;left:35px;width:7px;height:13px;border-radius:50%;background:#a76e51}
 .mouth{position:absolute;top:67px;left:30px;width:17px;height:4px;background:#793e3a;border-radius:50%}
 .neck{height:20px;width:26px;background:var(--skin,#c58d67)}
-.torso{height:130px;width:var(--body-width,105px);background:var(--shirt,#303b4c);border-radius:var(--body-radius,20px);position:relative;transition:.25s}
+.torso{height:130px;width:var(--body-width,105px);background:var(--shirt,#303b4c);border-radius:var(--body-radius,20px);position:relative}
 .arm{position:absolute;top:8px;width:var(--arm-width,26px);height:112px;background:var(--skin,#c58d67);border-radius:18px;transform-origin:top}
-.arm.a{right:-19px;transform:rotate(-8deg)}
-.arm.b{left:-19px;transform:rotate(8deg)}
+.arm.a{right:-19px;transform:rotate(-8deg)}.arm.b{left:-19px;transform:rotate(8deg)}
 .legs{display:flex;gap:8px}
 .leg{width:var(--leg-width,43px);height:125px;background:var(--pants,#222a35);border-radius:8px 8px 13px 13px;position:relative}
 .leg:after{content:"";position:absolute;bottom:-7px;right:-4px;width:51px;height:20px;background:#191b20;border-radius:9px}
@@ -41,12 +46,7 @@ h3{font-size:15px;color:#d9dce2;margin:19px 0 10px}
 .save{width:100%;padding:16px;background:linear-gradient(90deg,#9c7028,#f0ce78);border:0;border-radius:8px;color:#17120a;font-size:18px;margin-top:22px;cursor:pointer}
 input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #596575;border-radius:7px}
 .note{color:#9ba5b4;font-size:12px;line-height:1.7}
-@media(max-width:650px){
-.screen{grid-template-columns:1fr;grid-template-rows:40% 60%;height:calc(100dvh - 58px);overflow:auto}
-.preview{min-height:260px}
-.character{transform:scale(.65)}
-.panel{min-height:440px}
-}
+@media(max-width:650px){.screen{grid-template-columns:1fr;grid-template-rows:40% 60%;height:calc(100dvh - 58px);overflow:auto}.preview{min-height:260px}.character{transform:scale(.65)}.panel{min-height:500px}}
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 <div class="screen">
 <section class="preview" id="preview">
 <div class="character" id="character" data-gender="male">
-<div class="head"><div class="hair"></div><div class="eye a"></div><div class="eye b"></div><div class="nose"></div><div class="mouth"></div></div>
+<div class="head"><div class="hair short" id="hair"></div><div class="eye a"></div><div class="eye b"></div><div class="nose"></div><div class="mouth"></div></div>
 <div class="neck"></div>
 <div class="torso"><div class="arm a"></div><div class="arm b"></div></div>
 <div class="legs"><div class="leg"></div><div class="leg"></div></div>
@@ -67,8 +67,30 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 <button class="choice active" onclick="gender('male',this)">ذكر</button>
 <button class="choice" onclick="gender('female',this)">أنثى</button>
 </div>
+<h3>شكل الوجه</h3>
+<div class="choices">
+<button class="choice active" onclick="face('45% 45% 48% 48%',this)">طبيعي</button>
+<button class="choice" onclick="face('50% 50% 40% 40%',this)">مستدير</button>
+<button class="choice" onclick="face('38% 38% 55% 55%',this)">طويل</button>
+<button class="choice" onclick="face('44% 44% 38% 38%',this)">عريض</button>
+<button class="choice" onclick="face('48% 48% 50% 50%',this)">ناعم</button>
+</div>
+<h3>تسريحة الشعر</h3>
+<div class="choices">
+<button class="choice active" onclick="hairStyle('short',this)">قصير</button>
+<button class="choice" onclick="hairStyle('spiky',this)">مدرج</button>
+<button class="choice" onclick="hairStyle('long',this)">طويل</button>
+<button class="choice" onclick="hairStyle('bun',this)">مرفوع</button>
+<button class="choice" onclick="hairStyle('normal',this)">كلاسيك</button>
+</div>
 <h3>لون البشرة</h3><div class="swatches" id="skins"></div>
 <h3>لون الشعر</h3><div class="swatches" id="hairs"></div>
+<h3>شكل العينين</h3>
+<div class="choices">
+<button class="choice active" onclick="eyes('normal',this)">طبيعي</button>
+<button class="choice" onclick="eyes('eyes-wide',this)">واسعة</button>
+<button class="choice" onclick="eyes('eyes-narrow',this)">ضيقة</button>
+</div>
 <h3>الملابس</h3>
 <div class="choices">
 <button class="choice active" onclick="shirt('#303b4c',this)">أزرق</button>
@@ -85,22 +107,17 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 <h3>اسم الشخصية</h3>
 <input id="playerName" placeholder="اكتب اسمك داخل اللعبة" maxlength="20">
 <button class="save" onclick="saveCharacter()">تأكيد الشخصية</button>
-<p class="note">اسحب على الشخصية لتدويرها ومعاينة شكلها. هذه معاينة أولية وليست نموذجًا بشريًا واقعيًا ثلاثي الأبعاد.</p>
+<p class="note">اسحب على الشخصية لتدويرها. هذه معاينة شكلية أولية وليست نموذجًا بشريًا واقعيًا ثلاثي الأبعاد.</p>
 </section>
 </div>
 <script>
 const root=document.documentElement;
 const character=document.getElementById('character');
-let angle=0;
+const hair=document.getElementById('hair');
+let angle=0,dragging=false,lastX=0;
 const preview=document.getElementById('preview');
-let dragging=false,lastX=0;
 preview.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;preview.setPointerCapture(e.pointerId)});
-preview.addEventListener('pointermove',e=>{
-if(!dragging)return;
-angle+=(e.clientX-lastX)*.8;
-lastX=e.clientX;
-character.style.transform='scale(.85) rotateY('+angle+'deg)';
-});
+preview.addEventListener('pointermove',e=>{if(!dragging)return;angle+=(e.clientX-lastX)*.8;lastX=e.clientX;character.style.transform='scale(.85) rotateY('+angle+'deg)'});
 preview.addEventListener('pointerup',()=>dragging=false);
 preview.addEventListener('pointercancel',()=>dragging=false);
 function options(id,colors,variable){
@@ -109,33 +126,31 @@ colors.forEach((c,i)=>{
 const b=document.createElement('button');
 b.className='swatch'+(i===0?' active':'');
 b.style.background=c;
-b.onclick=()=>{
-box.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-root.style.setProperty(variable,c);
-};
+b.onclick=()=>{box.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active');root.style.setProperty(variable,c)};
 box.appendChild(b);
 });
 }
 options('skins',['#f0c7a1','#c58d67','#9b6247','#70452f','#e0a77e'],'--skin');
 options('hairs',['#24201e','#4a3022','#8a5a2b','#d0ad65','#222222'],'--hair');
 function active(b){b.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function face(v,b){root.style.setProperty('--face',v);active(b)}
+function hairStyle(v,b){hair.className='hair '+(v==='normal'?'':v);active(b)}
+function eyes(v,b){character.classList.remove('eyes-wide','eyes-narrow');if(v!=='normal')character.classList.add(v);active(b)}
 function shirt(c,b){root.style.setProperty('--shirt',c);active(b)}
 function pants(c,b){root.style.setProperty('--pants',c);active(b)}
-function gender(g,b){
-character.dataset.gender=g;
-active(b);
-}
+function gender(g,b){character.dataset.gender=g;active(b)}
 function saveCharacter(){
 const name=document.getElementById('playerName').value.trim();
 if(!name){alert('اكتب اسم الشخصية أولاً');return}
 const data={
-name,
-gender:character.dataset.gender,
+name,gender:character.dataset.gender,
 skin:getComputedStyle(root).getPropertyValue('--skin').trim(),
 hair:getComputedStyle(root).getPropertyValue('--hair').trim(),
 shirt:getComputedStyle(root).getPropertyValue('--shirt').trim(),
-pants:getComputedStyle(root).getPropertyValue('--pants').trim()
+pants:getComputedStyle(root).getPropertyValue('--pants').trim(),
+face:getComputedStyle(root).getPropertyValue('--face').trim(),
+hairStyle:hair.className,
+eyes:character.classList.contains('eyes-wide')?'wide':character.classList.contains('eyes-narrow')?'narrow':'normal'
 };
 localStorage.setItem('miZoneCharacter',JSON.stringify(data));
 alert('تم حفظ تصميم الشخصية على هذا الجهاز');
