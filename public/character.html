@@ -1,409 +1,514 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#10151d">
+<meta name="theme-color" content="#111722">
 <title>MI ZONE - Character Creator</title>
+
 <style>
+:root{
+ --gold:#e8bd58;
+ --line:rgba(232,189,88,.35);
+ --panel:rgba(13,19,29,.95);
+ --muted:#aab3c1;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#10151d;color:white;font-family:Arial;overflow:hidden}
-header{height:58px;background:#1b222c;border-bottom:1px solid #c49b4c;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.logo{font-size:24px;font-weight:900;color:#eac46d;letter-spacing:2px}
-.screen{height:calc(100dvh - 58px);display:grid;grid-template-columns:1fr 370px;gap:12px;padding:12px}
-.preview{position:relative;background:radial-gradient(ellipse at center,#657080,#202a37 70%,#11151b);border:1px solid #536071;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
-.preview:before{content:"";position:absolute;bottom:10%;width:240px;height:30px;background:#0007;border-radius:50%;filter:blur(12px)}
-.character{position:relative;width:180px;height:410px;z-index:2;display:flex;align-items:center;flex-direction:column;transform:scale(.85);transform-style:preserve-3d}
-.head{width:76px;height:88px;border-radius:var(--face,45% 45% 48% 48%);background:var(--skin,#c58d67);position:relative;margin-top:10px;box-shadow:inset -9px -5px 12px #0003}
-.hair{position:absolute;top:-7px;left:-2px;width:80px;height:32px;border-radius:var(--hairshape,50% 50% 20% 20%);background:var(--hair,#24201e)}
-.hair.short:after{content:"";position:absolute;top:13px;left:-3px;width:85px;height:15px;background:inherit;border-radius:30%}
-.hair.spiky{clip-path:polygon(0 30%,12% 0,25% 25%,38% 0,52% 25%,68% 0,82% 30%,100% 20%,100% 100%,0 100%)}
-.hair.long{height:75px;width:88px;left:-6px;border-radius:45% 45% 15% 15%;z-index:-1}
-.hair.bun:before{content:"";position:absolute;top:-16px;left:24px;width:30px;height:28px;background:inherit;border-radius:50%}
-.eye{position:absolute;top:42px;width:9px;height:5px;border-radius:50%;background:#24201d}
-.eye.a{right:17px}.eye.b{left:17px}
-.eyes-wide .eye{width:11px;height:8px}
-.eyes-narrow .eye{width:12px;height:3px}
-.nose{position:absolute;top:46px;left:35px;width:7px;height:13px;border-radius:50%;background:#a76e51}
-.mouth{position:absolute;top:67px;left:30px;width:17px;height:4px;background:#793e3a;border-radius:50%}
-.neck{height:20px;width:26px;background:var(--skin,#c58d67)}
-.torso{height:130px;width:var(--body-width,105px);background:var(--shirt,#303b4c);border-radius:var(--body-radius,20px);position:relative}
-.arm{position:absolute;top:8px;width:var(--arm-width,26px);height:112px;background:var(--skin,#c58d67);border-radius:18px;transform-origin:top}
-.arm.a{right:-19px;transform:rotate(-8deg)}.arm.b{left:-19px;transform:rotate(8deg)}
-.legs{display:flex;gap:8px}
-.leg{width:var(--leg-width,43px);height:125px;background:var(--pants,#222a35);border-radius:8px 8px 13px 13px;position:relative}
-.leg:after{content:"";position:absolute;bottom:-7px;right:-4px;width:51px;height:20px;background:#191b20;border-radius:9px}
-#character[data-gender="female"]{--body-width:91px;--body-radius:25px 25px 13px 13px;--arm-width:23px;--leg-width:39px}
-#character[data-gender="male"]{--body-width:112px;--body-radius:17px 17px 9px 9px;--arm-width:29px;--leg-width:45px}
-.panel{background:#1b222c;border:1px solid #46505e;border-radius:12px;padding:16px;overflow:auto}
-h2{color:#e8bd62;margin:5px 0 17px;font-size:21px}
-h3{font-size:15px;color:#d9dce2;margin:19px 0 10px}
-.choices{display:flex;gap:8px;flex-wrap:wrap}
-.choice{background:#303a48;color:white;border:1px solid #596575;border-radius:7px;padding:11px 14px;cursor:pointer}
-.choice.active{border:2px solid #e8bd62;background:#594927}
-.swatches{display:flex;gap:10px;flex-wrap:wrap}
-.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}
-.swatch.active{outline:3px solid #e8bd62}
-.save{width:100%;padding:16px;background:linear-gradient(90deg,#9c7028,#f0ce78);border:0;border-radius:8px;color:#17120a;font-size:18px;margin-top:22px;cursor:pointer}
-.save:disabled{opacity:.5}
-input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #596575;border-radius:7px}
-.note{color:#9ba5b4;font-size:12px;line-height:1.7}
-.status{position:fixed;inset:0;background:#080b10ed;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px}
-.status.hidden{display:none}
-.statusbox{max-width:350px;line-height:1.9}
-@media(max-width:650px){
- body{overflow:auto}
- .screen{grid-template-columns:1fr;grid-template-rows:300px auto;height:auto;min-height:calc(100dvh - 58px);overflow:visible}
- .preview{min-height:280px}
- .character{transform:scale(.65)}
- .panel{min-height:500px;overflow:visible}
+html,body{
+ margin:0;min-height:100%;
+ background:#111722;color:#fff;
+ font-family:Arial,Tahoma,sans-serif
+}
+body{
+ background:radial-gradient(ellipse at 48% 38%,#3b4651 0,#202936 48%,#10151d 85%)
+}
+.top{
+ height:58px;
+ background:linear-gradient(90deg,#0b1018,#202a36,#0b1018);
+ border-bottom:1px solid var(--line);
+ display:flex;align-items:center;
+ justify-content:space-between;padding:0 16px
+}
+.brand{
+ font-weight:900;letter-spacing:2px;
+ color:var(--gold);font-size:21px
+}
+.top small{color:#c4ccd6;font-size:11px}
+.wrap{
+ max-width:1120px;margin:auto;padding:14px;
+ display:grid;
+ grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);
+ gap:14px
+}
+.stage{
+ height:min(75vh,720px);min-height:530px;
+ border:1px solid var(--line);
+ border-radius:12px;overflow:hidden;
+ position:relative;
+ background:linear-gradient(180deg,#27323e 0%,#46515b 72%,#303a44 72%,#1d2630 100%);
+ box-shadow:0 14px 40px #0008
+}
+.stage:after{
+ content:"";position:absolute;bottom:0;left:0;right:0;
+ height:27%;
+ background:repeating-linear-gradient(0deg,#ffffff09 0 1px,transparent 1px 35px),linear-gradient(#303a44,#1d2630);
+ pointer-events:none
+}
+.scene-label{
+ position:absolute;top:15px;left:16px;z-index:2;
+ color:#e4e9ef;font-size:11px;letter-spacing:1px
+}
+ara-character{
+ position:absolute;z-index:1;
+ inset:38px 0 10px;width:100%;
+ height:calc(100% - 48px);
+ display:block;--ara-background:transparent
+}
+.preview-foot{
+ position:absolute;z-index:3;bottom:13px;right:14px;
+ background:#0b111bd9;border:1px solid var(--line);
+ padding:8px 11px;border-radius:6px;
+ color:var(--gold);font-size:11px
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:12px;padding:15px;min-height:530px
+}
+h1{font-size:20px;margin:0 0 5px;color:var(--gold)}
+.sub{
+ font-size:12px;color:var(--muted);
+ margin-bottom:14px;line-height:1.7
+}
+.section{
+ border-top:1px solid #ffffff18;
+ padding-top:13px;margin-top:12px
+}
+.section h3{
+ font-size:14px;margin:0 0 10px;color:#e8d5a4
+}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:7px
+}
+.choice{
+ background:#202936;border:1px solid #46505d;
+ color:#e7ebf0;border-radius:6px;
+ padding:11px 8px;font-size:12px;min-height:42px
+}
+.choice.selected{
+ border-color:var(--gold);
+ box-shadow:inset 0 0 0 1px var(--gold);
+ color:#ffdc88;background:#393326
+}
+.btn{
+ display:block;width:100%;
+ border:1px solid var(--gold);
+ border-radius:6px;padding:13px 8px;
+ background:linear-gradient(#f1d27e,#b88632);
+ color:#171717;font-weight:900;
+ text-align:center;text-decoration:none;
+ margin-top:9px;cursor:pointer
+}
+.btn.secondary{
+ background:#202936;color:#eee;border-color:#566170
+}
+.btn:disabled{opacity:.55}
+.input{
+ width:100%;padding:12px;
+ background:#111923;border:1px solid #566170;
+ border-radius:6px;color:white;font-size:13px;
+ direction:ltr;text-align:left
+}
+.actions{display:flex;gap:8px;margin-top:16px}
+.actions .btn{flex:1;margin:0}
+.note{
+ font-size:11px;color:#aeb8c5;
+ line-height:1.8;margin-top:10px
+}
+.status{
+ margin-top:12px;padding:10px;
+ border-radius:6px;background:#17212c;
+ color:#cbd4df;font-size:12px;
+ line-height:1.7;min-height:42px
+}
+@media(max-width:760px){
+ .wrap{grid-template-columns:1fr;padding:8px}
+ .stage{height:62vh;min-height:470px}
+ .panel{min-height:0}
 }
 </style>
+
+<script type="module"
+src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
 </head>
+
 <body>
-<header><div class="logo">MI ZONE</div><div>إنشاء الشخصية</div></header>
 
-<div class="status" id="loading">
- <div class="statusbox">جارٍ التحقق من حسابك...</div>
-</div>
+<header class="top">
+ <div class="brand">MI ZONE</div>
+ <small>REAL 3D CHARACTER CREATOR</small>
+ <small>إنشاء الشخصية</small>
+</header>
 
-<div class="screen" id="creator" style="visibility:hidden">
-<section class="preview" id="preview">
-<div class="character" id="character" data-gender="male">
-<div class="head">
-<div class="hair short" id="hair"></div>
-<div class="eye a"></div><div class="eye b"></div>
-<div class="nose"></div><div class="mouth"></div>
-</div>
-<div class="neck"></div>
-<div class="torso"><div class="arm a"></div><div class="arm b"></div></div>
-<div class="legs"><div class="leg"></div><div class="leg"></div></div>
-</div>
+<main class="wrap">
+
+<section class="stage">
+ <div class="scene-label">3D HUMAN PREVIEW · DRAG TO ROTATE</div>
+
+ <ara-character
+  id="human"
+  preset="The Adventurer"
+  animation="idle"
+  detail="high"
+  background="transparent"
+  look-at="camera"
+  zoom>
+ </ara-character>
+
+ <div class="preview-foot">
+  اسحب لتدوير الشخصية • قرّب بإصبعين
+ </div>
 </section>
 
 <section class="panel">
-<h2>صمم شخصيتك</h2>
 
-<h3>نوع الشخصية</h3>
-<div class="choices" id="genderChoices">
-<button class="choice active" onclick="gender('male',this)">ذكر</button>
-<button class="choice" onclick="gender('female',this)">أنثى</button>
-</div>
+ <h1>إنشاء الشخصية</h1>
 
-<h3>شكل الوجه</h3>
-<div class="choices" id="faceChoices">
-<button class="choice active" onclick="face('45% 45% 48% 48%',this)">طبيعي</button>
-<button class="choice" onclick="face('50% 50% 40% 40%',this)">مستدير</button>
-<button class="choice" onclick="face('38% 38% 55% 55%',this)">طويل</button>
-<button class="choice" onclick="face('44% 44% 38% 38%',this)">عريض</button>
-<button class="choice" onclick="face('48% 48% 50% 50%',this)">ناعم</button>
-</div>
-
-<h3>تسريحة الشعر</h3>
-<div class="choices" id="hairChoices">
-<button class="choice active" onclick="hairStyle('short',this)">قصير</button>
-<button class="choice" onclick="hairStyle('spiky',this)">مدرج</button>
-<button class="choice" onclick="hairStyle('long',this)">طويل</button>
-<button class="choice" onclick="hairStyle('bun',this)">مرفوع</button>
-<button class="choice" onclick="hairStyle('normal',this)">كلاسيك</button>
-</div>
-
-<h3>لون البشرة</h3><div class="swatches" id="skins"></div>
-<h3>لون الشعر</h3><div class="swatches" id="hairs"></div>
-
-<h3>شكل العينين</h3>
-<div class="choices" id="eyeChoices">
-<button class="choice active" onclick="eyes('normal',this)">طبيعي</button>
-<button class="choice" onclick="eyes('wide',this)">واسعة</button>
-<button class="choice" onclick="eyes('narrow',this)">ضيقة</button>
-</div>
-
-<h3>الملابس</h3>
-<div class="choices" id="shirtChoices">
-<button class="choice active" onclick="shirt('#303b4c',this)">أزرق</button>
-<button class="choice" onclick="shirt('#333333',this)">أسود</button>
-<button class="choice" onclick="shirt('#59634c',this)">أخضر</button>
-<button class="choice" onclick="shirt('#8a7762',this)">بني</button>
-</div>
-
-<h3>البنطلون</h3>
-<div class="choices" id="pantsChoices">
-<button class="choice active" onclick="pants('#222a35',this)">غامق</button>
-<button class="choice" onclick="pants('#777777',this)">رمادي</button>
-<button class="choice" onclick="pants('#485b42',this)">زيتي</button>
-</div>
-
-<h3>اسم الشخصية</h3>
-<input id="playerName" placeholder="اكتب اسمك داخل اللعبة" maxlength="20">
-
-<button class="save" id="saveButton" onclick="saveCharacter()">حفظ الشخصية والمتابعة</button>
-<p class="note">اسحب على الشخصية لتدويرها. هذه معاينة شكلية وليست نموذجًا بشريًا واقعيًا ثلاثي الأبعاد.</p>
-</section>
-</div>
-
-<div class="status hidden" id="errorScreen">
- <div class="statusbox">
-  <h2>تعذر فتح صفحة الشخصية</h2>
-  <p id="errorText"></p>
-  <button class="save" onclick="location.href='/login.html'">العودة لتسجيل الدخول</button>
+ <div class="sub">
+  اختر نموذجًا بشريًا ثلاثي الأبعاد، ثم افتح المحرر
+  لتغيير ملامح الوجه والبشرة والعينين والشعر والجسم
+  والملابس والإكسسوارات.
  </div>
-</div>
+
+ <div class="section">
+  <h3>الشخصيات الأساسية</h3>
+
+  <div class="grid" id="presets">
+   <button class="choice" data-preset="The Female Executive">سيدة أنيقة</button>
+   <button class="choice" data-preset="Miami Dealer">بدلة وردية</button>
+   <button class="choice" data-preset="Gangster">كاجوال أسود</button>
+   <button class="choice" data-preset="The Priest">ملابس سوداء</button>
+   <button class="choice" data-preset="Corporate High-Flier">بدلة رسمية</button>
+   <button class="choice" data-preset="Prison Escapee">ملابس رياضية</button>
+   <button class="choice" data-preset="Arabian Oil Tycoon">زي عربي</button>
+   <button class="choice selected" data-preset="The Adventurer">مغامر</button>
+  </div>
+ </div>
+
+ <div class="section">
+  <h3>تخصيص الوجه والجسم والملابس</h3>
+
+  <a class="btn"
+   href="https://ara3dgen.com/app/"
+   target="_blank"
+   rel="noopener">
+   افتح محرر الشخصية ثلاثي الأبعاد
+  </a>
+
+  <div class="note">
+   داخل المحرر: عدّل الملامح كما تريد،
+   ثم اضغط Share واختر Copy link.
+   ارجع لهذه الصفحة والصق الرابط بالأسفل.
+  </div>
+ </div>
+
+ <div class="section">
+  <h3>رابط تصميمك من المحرر</h3>
+
+  <input
+   class="input"
+   id="shareLink"
+   type="url"
+   autocomplete="off"
+   placeholder="https://ara3dgen.com/app/#c=..."
+  >
+
+  <button class="btn secondary" id="previewShare">
+   عرض التصميم في المعاينة
+  </button>
+ </div>
+
+ <div class="actions">
+  <button class="btn secondary" id="reset">إعادة ضبط</button>
+  <button class="btn" id="save">حفظ الشخصية</button>
+ </div>
+
+ <div class="status" id="status">
+  جارٍ تحميل محرك الشخصية ثلاثية الأبعاد...
+ </div>
+
+ <div class="note">
+  يتطلب العرض اتصالًا بالإنترنت.
+  حفظ التصميم في حسابك لا يعني تلقائيًا ظهوره في Lobby
+  والعالم المفتوح؛ يلزم ربط هاتين الصفحتين بنفس عارض الشخصية.
+ </div>
+
+</section>
+</main>
 
 <script>
-const root=document.documentElement;
-const character=document.getElementById('character');
-const hair=document.getElementById('hair');
-const preview=document.getElementById('preview');
-const loading=document.getElementById('loading');
-let angle=0,dragging=false,lastX=0,currentPlayer=null;
+'use strict';
 
-const defaults={
- gender:"male",
- face:"45% 45% 48% 48%",
- hairStyle:"short",
- skin:"#f0c7a1",
- hair:"#24201e",
- shirt:"#303b4c",
- pants:"#222a35",
- eyes:"normal"
-};
+const $ = s => document.querySelector(s);
 
-function showError(text){
- loading.classList.add('hidden');
- document.getElementById('creator').style.display='none';
- document.getElementById('errorText').textContent=text;
- document.getElementById('errorScreen').classList.remove('hidden');
+const human = $('#human');
+const statusBox = $('#status');
+
+const BUILDER = 'https://ara3dgen.com/app/';
+
+const allowedPresets = [
+ 'The Female Executive',
+ 'Miami Dealer',
+ 'Gangster',
+ 'The Priest',
+ 'Corporate High-Flier',
+ 'Prison Escapee',
+ 'Arabian Oil Tycoon',
+ 'The Adventurer'
+];
+
+let currentPreset = 'The Adventurer';
+let currentShare = '';
+
+function setStatus(message){
+ statusBox.textContent = message;
 }
 
-function selectButton(group,value){
- const buttons=document.querySelectorAll("#"+group+" .choice");
- buttons.forEach(button=>button.classList.remove("active"));
- const found=[...buttons].find(button=>button.dataset.value===value);
- if(found)found.classList.add("active");
-}
-
-function setChoiceValues(){
- document.querySelectorAll(".choices .choice").forEach(button=>{
-  const match=button.getAttribute("onclick")||"";
-  const result=match.match(/(?:gender|face|hairStyle|eyes|shirt|pants)\('([^']+)'/);
-  if(result)button.dataset.value=result[1];
- });
-}
-
-function setSwatch(boxId,value){
- const box=document.getElementById(boxId);
- box.querySelectorAll(".swatch").forEach(button=>{
-  button.classList.toggle("active",button.dataset.color===value);
- });
-}
-
-async function initialize(){
+function validShareLink(raw){
  try{
-  const response=await fetch('/api/auth/me',{credentials:'same-origin'});
-  if(!response.ok){
-   location.replace('/login.html');
-   return;
+  const u = new URL(raw);
+
+  if(u.origin !== new URL(BUILDER).origin) return null;
+
+  if(u.pathname !== '/app/' ||
+     !u.hash.startsWith('#c=') ||
+     u.hash.length < 8){
+   return null;
   }
 
-  const data=await response.json();
-  currentPlayer=data.player;
+  return u.href;
+ }catch{
+  return null;
+}
 
-  if(!currentPlayer){
-   location.replace('/login.html');
-   return;
+function selectPreset(name){
+ if(!allowedPresets.includes(name)) return;
+
+ currentPreset = name;
+ currentShare = '';
+
+ $('#shareLink').value = '';
+
+ human.removeAttribute('share');
+ human.setAttribute('preset',name);
+
+ document.querySelectorAll('[data-preset]').forEach(button=>{
+  button.classList.toggle(
+   'selected',
+   button.dataset.preset === name
+  );
+ });
+
+ setStatus(
+  'تم اختيار '+name+
+  '. يمكنك فتح محرر Ara لتعديل ملامح الشخصية ثم نسخ رابط Share.'
+ );
+}
+
+$('#presets').addEventListener('click',event=>{
+ const button = event.target.closest('[data-preset]');
+ if(button) selectPreset(button.dataset.preset);
+});
+
+$('#previewShare').addEventListener('click',()=>{
+ const link = validShareLink($('#shareLink').value.trim());
+
+ if(!link){
+  setStatus(
+   'الرابط غير صالح. انسخ رابط Share الكامل من محرر Ara والصقه هنا.'
+  );
+  return;
+ }
+
+ currentShare = link;
+
+ human.removeAttribute('preset');
+ human.setAttribute('share',link);
+
+ setStatus(
+  'تم تحميل تصميمك في المعاينة. اضغط حفظ الشخصية لتسجيله في حسابك.'
+ );
+});
+
+$('#reset').addEventListener('click',()=>{
+ currentShare = '';
+ $('#shareLink').value = '';
+ selectPreset('The Adventurer');
+});
+
+human.addEventListener('load',()=>{
+ setStatus(
+  'تم تحميل الشخصية البشرية ثلاثية الأبعاد. اسحبها لتدويرها.'
+ );
+});
+
+human.addEventListener('error',event=>{
+ const message =
+  event.detail?.message ||
+  'تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.';
+
+ setStatus('تعذر تحميل النموذج: '+message);
+});
+
+async function readPlayer(){
+
+ const response = await fetch('/api/auth/me',{
+  credentials:'same-origin',
+  headers:{'Accept':'application/json'}
+ });
+
+ if(!response.ok){
+  throw new Error('يجب تسجيل الدخول أولًا.');
+ }
+
+ const body = await response.json();
+
+ const player = body.player || body.user || body;
+
+ if(!player || (!player.id && !player.username)){
+  throw new Error('لم يتم العثور على حساب اللاعب.');
+ }
+
+ return player;
+}
+
+async function loadSavedCharacter(){
+
+ try{
+
+  const player = await readPlayer();
+
+  let saved = player.character;
+
+  if(typeof saved === 'string'){
+   try{
+    saved = JSON.parse(saved);
+   }catch{
+    saved = {};
+   }
   }
 
-  if(currentPlayer.is_guest){
-   location.replace('/account-setup.html');
-   return;
+  if(!saved || typeof saved !== 'object') return;
+
+  if(saved.araShare && validShareLink(saved.araShare)){
+
+   currentShare = validShareLink(saved.araShare);
+
+   $('#shareLink').value = currentShare;
+
+   human.removeAttribute('preset');
+   human.setAttribute('share',currentShare);
+
+   setStatus('تم تحميل تصميم شخصيتك المحفوظ من حسابك.');
+
+  }else if(
+   saved.araPreset &&
+   allowedPresets.includes(saved.araPreset)
+  ){
+
+   selectPreset(saved.araPreset);
+
   }
-
-  if(currentPlayer.character){
-   loadCharacter(currentPlayer.character);
-  }
-
-  document.getElementById('playerName').value=
-   currentPlayer.character?.name || currentPlayer.username || '';
-
-  loading.classList.add('hidden');
-  document.getElementById('creator').style.visibility='visible';
 
  }catch(error){
-  showError('تعذر الاتصال بالسيرفر. حاول مرة أخرى.');
+
+  if(error.message.includes('تسجيل الدخول')){
+   setStatus(
+    'سجّل الدخول إلى حساب MI ZONE أولًا لإنشاء شخصية وحفظها.'
+   );
+  }
+
  }
 }
 
-function loadCharacter(data){
- const values={...defaults,...data};
+$('#save').addEventListener('click',async()=>{
 
- character.dataset.gender=values.gender;
- root.style.setProperty('--skin',values.skin);
- root.style.setProperty('--hair',values.hair);
- root.style.setProperty('--shirt',values.shirt);
- root.style.setProperty('--pants',values.pants);
- root.style.setProperty('--face',values.face);
+ const button = $('#save');
 
- hair.className='hair '+(values.hairStyle==="normal"?"":values.hairStyle);
+ button.disabled = true;
 
- character.classList.remove('eyes-wide','eyes-narrow');
- if(values.eyes==='wide')character.classList.add('eyes-wide');
- if(values.eyes==='narrow')character.classList.add('eyes-narrow');
+ setStatus('جارٍ حفظ الشخصية في حسابك...');
 
- setChoiceValues();
+ try{
 
- selectButton('genderChoices',values.gender);
- selectButton('faceChoices',values.face);
- selectButton('hairChoices',values.hairStyle);
- selectButton('eyeChoices',values.eyes);
- selectButton('shirtChoices',values.shirt);
- selectButton('pantsChoices',values.pants);
+  const player = await readPlayer();
 
- setSwatch('skins',values.skin);
- setSwatch('hairs',values.hair);
-}
+  const link =
+   validShareLink($('#shareLink').value.trim()) ||
+   currentShare;
 
-preview.addEventListener('pointerdown',e=>{
- dragging=true;
- lastX=e.clientX;
- preview.setPointerCapture(e.pointerId);
-});
+  const oldCharacter = player.character;
 
-preview.addEventListener('pointermove',e=>{
- if(!dragging)return;
- angle+=(e.clientX-lastX)*.8;
- lastX=e.clientX;
- character.style.transform='scale(.85) rotateY('+angle+'deg)';
-});
+  let previous = {};
 
-preview.addEventListener('pointerup',()=>dragging=false);
-preview.addEventListener('pointercancel',()=>dragging=false);
+  if(oldCharacter && typeof oldCharacter === 'object'){
+   previous = oldCharacter;
+  }else if(typeof oldCharacter === 'string'){
+   try{
+    previous = JSON.parse(oldCharacter);
+   }catch{
+    previous = {};
+   }
+  }
 
-function active(button){
- button.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));
- button.classList.add('active');
-}
-
-function face(value,button){
- root.style.setProperty('--face',value);
- active(button);
-}
-
-function hairStyle(value,button){
- hair.className='hair '+(value==='normal'?'':value);
- active(button);
-}
-
-function eyes(value,button){
- character.classList.remove('eyes-wide','eyes-narrow');
- if(value==='wide')character.classList.add('eyes-wide');
- if(value==='narrow')character.classList.add('eyes-narrow');
- active(button);
-}
-
-function shirt(value,button){
- root.style.setProperty('--shirt',value);
- active(button);
-}
-
-function pants(value,button){
- root.style.setProperty('--pants',value);
- active(button);
-}
-
-function gender(value,button){
- character.dataset.gender=value;
- active(button);
-}
-
-function options(id,colors,variable){
- const box=document.getElementById(id);
- colors.forEach((color,index)=>{
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='swatch'+(index===0?' active':'');
-  button.style.background=color;
-  button.dataset.color=color;
-
-  button.onclick=()=>{
-   box.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
-   button.classList.add('active');
-   root.style.setProperty(variable,color);
+  const character = {
+   ...previous,
+   araPreset:currentPreset,
+   araShare:link || null,
+   characterEngine:'ara3d',
+   updatedAt:new Date().toISOString()
   };
 
-  box.appendChild(button);
- });
-}
-
-options('skins',['#f0c7a1','#c58d67','#9b6247','#70452f','#e0a77e'],'--skin');
-options('hairs',['#24201e','#4a3022','#8a5a2b','#d0ad65','#222222'],'--hair');
-
-setChoiceValues();
-
-async function saveCharacter(){
- if(!currentPlayer){
-  alert('تعذر التحقق من الحساب. سجل الدخول مرة أخرى.');
-  location.replace('/login.html');
-  return;
- }
-
- const name=document.getElementById('playerName').value.trim();
-
- if(!name){
-  alert('اكتب اسم الشخصية أولاً');
-  return;
- }
-
- if(name.length>20){
-  alert('اسم الشخصية طويل جداً');
-  return;
- }
-
- const data={
-  name,
-  gender:character.dataset.gender,
-  skin:getComputedStyle(root).getPropertyValue('--skin').trim(),
-  hair:getComputedStyle(root).getPropertyValue('--hair').trim(),
-  shirt:getComputedStyle(root).getPropertyValue('--shirt').trim(),
-  pants:getComputedStyle(root).getPropertyValue('--pants').trim(),
-  face:getComputedStyle(root).getPropertyValue('--face').trim(),
-  hairStyle:hair.classList.contains('short')?'short':
-            hair.classList.contains('spiky')?'spiky':
-            hair.classList.contains('long')?'long':
-            hair.classList.contains('bun')?'bun':'normal',
-  eyes:character.classList.contains('eyes-wide')?'wide':
-       character.classList.contains('eyes-narrow')?'narrow':'normal'
- };
-
- const button=document.getElementById('saveButton');
- button.disabled=true;
- button.textContent='جارٍ حفظ الشخصية...';
-
- try{
-  const response=await fetch('/api/player/character',{
+  const response = await fetch('/api/player/character',{
    method:'PUT',
    credentials:'same-origin',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({character:data})
+   headers:{
+    'Content-Type':'application/json',
+    'Accept':'application/json'
+   },
+   body:JSON.stringify({character})
   });
 
-  const result=await response.json().catch(()=>({}));
+  const result = await response.json().catch(()=>({}));
 
   if(!response.ok){
-   throw new Error(result.error||'تعذر حفظ الشخصية');
+   throw new Error(
+    result.error ||
+    result.message ||
+    'تعذر حفظ الشخصية على السيرفر.'
+   );
   }
 
-  button.textContent='تم الحفظ';
-  location.replace('/lobby.html');
+  setStatus(
+   'تم حفظ اختيار الشخصية في حسابك بنجاح. '+
+   'لعرض نفس النموذج داخل Lobby والعالم المفتوح، '+
+   'يجب تحديث عارض الشخصية في هاتين الصفحتين أيضًا.'
+  );
 
  }catch(error){
-  alert(error.message||'حدث خطأ أثناء حفظ الشخصية');
-  button.disabled=false;
-  button.textContent='حفظ الشخصية والمتابعة';
- }
-}
 
-initialize();
+  setStatus(error.message+' لم يتم تأكيد الحفظ.');
+
+ }finally{
+
+  button.disabled = false;
+
+ }
+
+});
+
+loadSavedCharacter();
+
 </script>
 </body>
 </html>
