@@ -23,34 +23,27 @@ body{
  background:radial-gradient(ellipse at 48% 38%,#3b4651 0,#202936 48%,#10151d 85%)
 }
 .top{
- height:58px;
- background:linear-gradient(90deg,#0b1018,#202a36,#0b1018);
+ height:58px;background:linear-gradient(90deg,#0b1018,#202a36,#0b1018);
  border-bottom:1px solid var(--line);
  display:flex;align-items:center;
  justify-content:space-between;padding:0 16px
 }
-.brand{
- font-weight:900;letter-spacing:2px;
- color:var(--gold);font-size:21px
-}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:21px}
 .top small{color:#c4ccd6;font-size:11px}
 .wrap{
  max-width:1120px;margin:auto;padding:14px;
- display:grid;
- grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);
+ display:grid;grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);
  gap:14px
 }
 .stage{
  height:min(75vh,720px);min-height:530px;
- border:1px solid var(--line);
- border-radius:12px;overflow:hidden;
- position:relative;
+ border:1px solid var(--line);border-radius:12px;
+ overflow:hidden;position:relative;
  background:linear-gradient(180deg,#27323e 0%,#46515b 72%,#303a44 72%,#1d2630 100%);
  box-shadow:0 14px 40px #0008
 }
 .stage:after{
- content:"";position:absolute;bottom:0;left:0;right:0;
- height:27%;
+ content:"";position:absolute;bottom:0;left:0;right:0;height:27%;
  background:repeating-linear-gradient(0deg,#ffffff09 0 1px,transparent 1px 35px),linear-gradient(#303a44,#1d2630);
  pointer-events:none
 }
@@ -59,76 +52,53 @@ body{
  color:#e4e9ef;font-size:11px;letter-spacing:1px
 }
 ara-character{
- position:absolute;z-index:1;
- inset:38px 0 10px;width:100%;
- height:calc(100% - 48px);
+ position:absolute;z-index:1;inset:38px 0 10px;
+ width:100%;height:calc(100% - 48px);
  display:block;--ara-background:transparent
 }
 .preview-foot{
  position:absolute;z-index:3;bottom:13px;right:14px;
  background:#0b111bd9;border:1px solid var(--line);
- padding:8px 11px;border-radius:6px;
- color:var(--gold);font-size:11px
+ padding:8px 11px;border-radius:6px;color:var(--gold);font-size:11px
 }
 .panel{
- background:var(--panel);
- border:1px solid var(--line);
+ background:var(--panel);border:1px solid var(--line);
  border-radius:12px;padding:15px;min-height:530px
 }
 h1{font-size:20px;margin:0 0 5px;color:var(--gold)}
-.sub{
- font-size:12px;color:var(--muted);
- margin-bottom:14px;line-height:1.7
-}
-.section{
- border-top:1px solid #ffffff18;
- padding-top:13px;margin-top:12px
-}
-.section h3{
- font-size:14px;margin:0 0 10px;color:#e8d5a4
-}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);gap:7px
-}
+.sub{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7}
+.section{border-top:1px solid #ffffff18;padding-top:13px;margin-top:12px}
+.section h3{font-size:14px;margin:0 0 10px;color:#e8d5a4}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .choice{
- background:#202936;border:1px solid #46505d;
- color:#e7ebf0;border-radius:6px;
- padding:11px 8px;font-size:12px;min-height:42px
+ background:#202936;border:1px solid #46505d;color:#e7ebf0;
+ border-radius:6px;padding:12px 8px;font-size:13px;min-height:48px;
+ cursor:pointer
 }
 .choice.selected{
- border-color:var(--gold);
- box-shadow:inset 0 0 0 1px var(--gold);
+ border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);
  color:#ffdc88;background:#393326
 }
 .btn{
- display:block;width:100%;
- border:1px solid var(--gold);
+ display:block;width:100%;border:1px solid var(--gold);
  border-radius:6px;padding:13px 8px;
  background:linear-gradient(#f1d27e,#b88632);
- color:#171717;font-weight:900;
- text-align:center;text-decoration:none;
- margin-top:9px;cursor:pointer
+ color:#171717;font-weight:900;text-align:center;
+ text-decoration:none;margin-top:9px;cursor:pointer
 }
-.btn.secondary{
- background:#202936;color:#eee;border-color:#566170
-}
-.btn:disabled{opacity:.55}
+.btn.secondary{background:#202936;color:#eee;border-color:#566170}
+.btn:disabled{opacity:.55;cursor:wait}
 .input{
- width:100%;padding:12px;
- background:#111923;border:1px solid #566170;
- border-radius:6px;color:white;font-size:13px;
- direction:ltr;text-align:left
+ width:100%;padding:12px;background:#111923;
+ border:1px solid #566170;border-radius:6px;color:white;
+ font-size:13px;direction:ltr;text-align:left
 }
 .actions{display:flex;gap:8px;margin-top:16px}
 .actions .btn{flex:1;margin:0}
-.note{
- font-size:11px;color:#aeb8c5;
- line-height:1.8;margin-top:10px
-}
+.note{font-size:11px;color:#aeb8c5;line-height:1.8;margin-top:10px}
 .status{
- margin-top:12px;padding:10px;
- border-radius:6px;background:#17212c;
- color:#cbd4df;font-size:12px;
+ margin-top:12px;padding:10px;border-radius:6px;
+ background:#17212c;color:#cbd4df;font-size:12px;
  line-height:1.7;min-height:42px
 }
 @media(max-width:760px){
@@ -138,12 +108,10 @@ h1{font-size:20px;margin:0 0 5px;color:var(--gold)}
 }
 </style>
 
-<script type="module"
-src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
 </head>
 
 <body>
-
 <header class="top">
  <div class="brand">MI ZONE</div>
  <small>REAL 3D CHARACTER CREATOR</small>
@@ -151,124 +119,83 @@ src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
 </header>
 
 <main class="wrap">
+ <section class="stage">
+  <div class="scene-label">3D HUMAN PREVIEW · DRAG TO ROTATE</div>
 
-<section class="stage">
- <div class="scene-label">3D HUMAN PREVIEW · DRAG TO ROTATE</div>
+  <ara-character id="human" animation="idle" detail="high"
+   background="transparent" look-at="camera" zoom>
+  </ara-character>
 
- <ara-character
-  id="human"
-  preset="The Adventurer"
-  animation="idle"
-  detail="high"
-  background="transparent"
-  look-at="camera"
-  zoom>
- </ara-character>
+  <div class="preview-foot">اسحب لتدوير الشخصية • قرّب بإصبعين</div>
+ </section>
 
- <div class="preview-foot">
-  اسحب لتدوير الشخصية • قرّب بإصبعين
- </div>
-</section>
-
-<section class="panel">
-
- <h1>إنشاء الشخصية</h1>
-
- <div class="sub">
-  اختر نموذجًا بشريًا ثلاثي الأبعاد، ثم افتح المحرر
-  لتغيير ملامح الوجه والبشرة والعينين والشعر والجسم
-  والملابس والإكسسوارات.
- </div>
-
- <div class="section">
-  <h3>الشخصيات الأساسية</h3>
-
-  <div class="grid" id="presets">
-   <button class="choice" data-preset="The Female Executive">سيدة أنيقة</button>
-   <button class="choice" data-preset="Miami Dealer">بدلة وردية</button>
-   <button class="choice" data-preset="Gangster">كاجوال أسود</button>
-   <button class="choice" data-preset="The Priest">ملابس سوداء</button>
-   <button class="choice" data-preset="Corporate High-Flier">بدلة رسمية</button>
-   <button class="choice" data-preset="Prison Escapee">ملابس رياضية</button>
-   <button class="choice" data-preset="Arabian Oil Tycoon">زي عربي</button>
-   <button class="choice selected" data-preset="The Adventurer">مغامر</button>
+ <section class="panel">
+  <h1>إنشاء الشخصية</h1>
+  <div class="sub">
+   اختر ذكر أو أنثى، ثم عدّل شكل الشخصية وملابسها من محرر Ara.
+   سيتم حفظ تصميمك داخل حساب MI ZONE.
   </div>
- </div>
 
- <div class="section">
-  <h3>تخصيص الوجه والجسم والملابس</h3>
+  <div class="section">
+   <h3>اختر نوع الشخصية</h3>
+   <div class="grid">
+    <button class="choice" id="maleBtn" type="button">♂ شخصية ذكر</button>
+    <button class="choice selected" id="femaleBtn" type="button">♀ شخصية أنثى</button>
+   </div>
+  </div>
 
-  <a class="btn"
-   href="https://ara3dgen.com/app/"
-   target="_blank"
-   rel="noopener">
-   افتح محرر الشخصية ثلاثي الأبعاد
-  </a>
+  <div class="section">
+   <h3>تخصيص الوجه والجسم والملابس</h3>
+   <a class="btn" href="https://ara3dgen.com/app/" target="_blank" rel="noopener">
+    افتح محرر الشخصية ثلاثي الأبعاد
+   </a>
+   <div class="note">
+    عدّل الشخصية داخل المحرر، ثم اضغط Share واختر Copy link.
+    ارجع لهذه الصفحة والصق الرابط بالأسفل.
+   </div>
+  </div>
+
+  <div class="section">
+   <h3>رابط التصميم المخصص</h3>
+   <input class="input" id="shareLink" type="url" autocomplete="off"
+    placeholder="https://ara3dgen.com/app/#c=...">
+   <button class="btn secondary" id="previewShare" type="button">
+    عرض التصميم في المعاينة
+   </button>
+  </div>
+
+  <div class="actions">
+   <button class="btn secondary" id="reset" type="button">إعادة ضبط</button>
+   <button class="btn" id="save" type="button">حفظ الشخصية</button>
+  </div>
+
+  <div class="status" id="status">جارٍ تحميل محرك الشخصية ثلاثية الأبعاد...</div>
 
   <div class="note">
-   داخل المحرر: عدّل الملامح كما تريد،
-   ثم اضغط Share واختر Copy link.
-   ارجع لهذه الصفحة والصق الرابط بالأسفل.
+   يتطلب العرض اتصالًا بالإنترنت. حفظ الشخصية في الحساب لا يعني تلقائيًا
+   ظهورها في Lobby والعالم المفتوح؛ يجب ربط عارض الشخصية في الصفحتين بنفس التصميم.
   </div>
- </div>
-
- <div class="section">
-  <h3>رابط تصميمك من المحرر</h3>
-
-  <input
-   class="input"
-   id="shareLink"
-   type="url"
-   autocomplete="off"
-   placeholder="https://ara3dgen.com/app/#c=..."
-  >
-
-  <button class="btn secondary" id="previewShare">
-   عرض التصميم في المعاينة
-  </button>
- </div>
-
- <div class="actions">
-  <button class="btn secondary" id="reset">إعادة ضبط</button>
-  <button class="btn" id="save">حفظ الشخصية</button>
- </div>
-
- <div class="status" id="status">
-  جارٍ تحميل محرك الشخصية ثلاثية الأبعاد...
- </div>
-
- <div class="note">
-  يتطلب العرض اتصالًا بالإنترنت.
-  حفظ التصميم في حسابك لا يعني تلقائيًا ظهوره في Lobby
-  والعالم المفتوح؛ يلزم ربط هاتين الصفحتين بنفس عارض الشخصية.
- </div>
-
-</section>
+ </section>
 </main>
 
 <script>
 'use strict';
 
-const $ = s => document.querySelector(s);
+const $ = selector => document.querySelector(selector);
 
 const human = $('#human');
 const statusBox = $('#status');
-
 const BUILDER = 'https://ara3dgen.com/app/';
 
-const allowedPresets = [
- 'The Female Executive',
- 'Miami Dealer',
- 'Gangster',
- 'The Priest',
- 'Corporate High-Flier',
- 'Prison Escapee',
- 'Arabian Oil Tycoon',
- 'The Adventurer'
-];
+const characterLinks = {
+ female: 'https://ara3dgen.com/app/#c=PVBLTgMxDL0KMtsITWkpojs2XAB2CI08GXfGauKM8qEaEHfHCbRZ2c9P75NvEPQEB3jOs6PM9sajgIGJZKQIh86AL8k6pXR3u72BM_E057Y9GJiv2_2TgSWGJcTMQVKFtjsDmHNEm_mThJKiG9XDE5WljUMkTPmVv5r8_vGCvHD0V346sWjANRSZeovFYmKU_kgeNZYBWkmJ4GqSwZV_yGGaG36du61eZmRtBUuQNSO7bqNYKPnIWgLO49T71ZIgqUEuwlbPaK1GCZGr3DsMhGMvZE8ObfVqO0Y_oIyp0vUXBD409xxagCSkjWO9_Tm9sVS32649-PkF',
 
-let currentPreset = 'The Adventurer';
+ male: 'https://ara3dgen.com/app/#c=PU_LTgMxDPwVZK4BAnRp4caFH4D7ymTdXat5VInTqlT9d5ztI4fIMx7P2EeIGAg-4FMmT8LuLmAEA6EW55W3j6uVgT3xOElDi87AdEPd0sA2p23KwimWmVIBimR0wjuKVJR9NvCbCYt889_sudC5M_PFOdxEIQ28ZsqKjpqCw1P7HjjuKAsNkhnjWD3m5vG6PBkoG466_CHVOPYOq8Oimj6gpxe9gg6kXhqV9u0oha1s1KW09l35CVktwVUvNaNnXa1vXG877aYqa9ZzoblqSKnoS2Wxb9osU5ojSiTctM2v-h-Obebezg9O_w'
+};
+
+let currentGender = 'female';
 let currentShare = '';
+let savedPlayer = null;
 
 function setStatus(message){
  statusBox.textContent = message;
@@ -276,92 +203,77 @@ function setStatus(message){
 
 function validShareLink(raw){
  try{
-  const u = new URL(raw);
-
-  if(u.origin !== new URL(BUILDER).origin) return null;
-
-  if(u.pathname !== '/app/' ||
-     !u.hash.startsWith('#c=') ||
-     u.hash.length < 8){
+  const url = new URL(raw);
+  if(url.origin !== new URL(BUILDER).origin) return null;
+  if(url.pathname !== '/app/' || !url.hash.startsWith('#c=') || url.hash.length < 8){
    return null;
   }
-
-  return u.href;
- }catch{
+  return url.href;
+ }catch(error){
   return null;
 }
 
-function selectPreset(name){
- if(!allowedPresets.includes(name)) return;
+function showCharacter(gender, shareLink){
+ currentGender = gender;
+ currentShare = shareLink;
 
- currentPreset = name;
- currentShare = '';
+ human.removeAttribute('preset');
+ human.setAttribute('share', shareLink);
 
- $('#shareLink').value = '';
-
- human.removeAttribute('share');
- human.setAttribute('preset',name);
-
- document.querySelectorAll('[data-preset]').forEach(button=>{
-  button.classList.toggle(
-   'selected',
-   button.dataset.preset === name
-  );
- });
+ $('#maleBtn').classList.toggle('selected', gender === 'male');
+ $('#femaleBtn').classList.toggle('selected', gender === 'female');
 
  setStatus(
-  'تم اختيار '+name+
-  '. يمكنك فتح محرر Ara لتعديل ملامح الشخصية ثم نسخ رابط Share.'
+  gender === 'male'
+   ? 'تم اختيار شخصية الذكر. يمكنك تخصيصها ثم حفظها.'
+   : 'تم اختيار شخصية الأنثى. يمكنك تخصيصها ثم حفظها.'
  );
 }
 
-$('#presets').addEventListener('click',event=>{
- const button = event.target.closest('[data-preset]');
- if(button) selectPreset(button.dataset.preset);
+function selectGender(gender){
+ if(!characterLinks[gender]) return;
+
+ $('#shareLink').value = '';
+ showCharacter(gender, characterLinks[gender]);
+}
+
+$('#maleBtn').addEventListener('click',()=>{
+ selectGender('male');
+});
+
+$('#femaleBtn').addEventListener('click',()=>{
+ selectGender('female');
 });
 
 $('#previewShare').addEventListener('click',()=>{
  const link = validShareLink($('#shareLink').value.trim());
 
  if(!link){
-  setStatus(
-   'الرابط غير صالح. انسخ رابط Share الكامل من محرر Ara والصقه هنا.'
-  );
+  setStatus('الرابط غير صالح. انسخ رابط Share الكامل من محرر Ara.');
   return;
  }
 
  currentShare = link;
-
  human.removeAttribute('preset');
  human.setAttribute('share',link);
 
- setStatus(
-  'تم تحميل تصميمك في المعاينة. اضغط حفظ الشخصية لتسجيله في حسابك.'
- );
+ setStatus('تم إرسال التصميم المخصص إلى المعاينة. يمكنك حفظه الآن.');
 });
 
 $('#reset').addEventListener('click',()=>{
- currentShare = '';
  $('#shareLink').value = '';
- selectPreset('The Adventurer');
+ selectGender(currentGender);
 });
 
 human.addEventListener('load',()=>{
- setStatus(
-  'تم تحميل الشخصية البشرية ثلاثية الأبعاد. اسحبها لتدويرها.'
- );
+ setStatus('تم تحميل الشخصية. اسحبها لتدويرها.');
 });
 
-human.addEventListener('error',event=>{
- const message =
-  event.detail?.message ||
-  'تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.';
-
- setStatus('تعذر تحميل النموذج: '+message);
+human.addEventListener('error',()=>{
+ setStatus('تعذر تحميل النموذج. تحقق من اتصال الإنترنت وأعد المحاولة.');
 });
 
 async function readPlayer(){
-
  const response = await fetch('/api/auth/me',{
   credentials:'same-origin',
   headers:{'Accept':'application/json'}
@@ -372,7 +284,6 @@ async function readPlayer(){
  }
 
  const body = await response.json();
-
  const player = body.player || body.user || body;
 
  if(!player || (!player.id && !player.username)){
@@ -382,89 +293,68 @@ async function readPlayer(){
  return player;
 }
 
-async function loadSavedCharacter(){
-
- try{
-
-  const player = await readPlayer();
-
-  let saved = player.character;
-
-  if(typeof saved === 'string'){
-   try{
-    saved = JSON.parse(saved);
-   }catch{
-    saved = {};
-   }
+function parseCharacter(value){
+ if(typeof value === 'string'){
+  try{
+   value = JSON.parse(value);
+  }catch(error){
+   value = {};
   }
+ }
+ return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
 
-  if(!saved || typeof saved !== 'object') return;
+async function loadSavedCharacter(){
+ try{
+  const player = await readPlayer();
+  savedPlayer = player;
+
+  const saved = parseCharacter(player.character);
 
   if(saved.araShare && validShareLink(saved.araShare)){
-
+   currentGender = saved.gender === 'male' ? 'male' : 'female';
    currentShare = validShareLink(saved.araShare);
 
    $('#shareLink').value = currentShare;
-
-   human.removeAttribute('preset');
-   human.setAttribute('share',currentShare);
+   showCharacter(currentGender,currentShare);
 
    setStatus('تم تحميل تصميم شخصيتك المحفوظ من حسابك.');
+   return;
+  }
 
-  }else if(
-   saved.araPreset &&
-   allowedPresets.includes(saved.araPreset)
-  ){
-
-   selectPreset(saved.araPreset);
-
+  if(saved.gender === 'male'){
+   selectGender('male');
+  }else{
+   selectGender('female');
   }
 
  }catch(error){
-
-  if(error.message.includes('تسجيل الدخول')){
-   setStatus(
-    'سجّل الدخول إلى حساب MI ZONE أولًا لإنشاء شخصية وحفظها.'
-   );
-  }
-
+  setStatus(error.message || 'تعذر تحميل بيانات الحساب.');
  }
 }
 
 $('#save').addEventListener('click',async()=>{
-
  const button = $('#save');
-
  button.disabled = true;
 
  setStatus('جارٍ حفظ الشخصية في حسابك...');
 
  try{
-
   const player = await readPlayer();
+  const previous = parseCharacter(player.character);
 
-  const link =
-   validShareLink($('#shareLink').value.trim()) ||
-   currentShare;
+  const pastedLink = validShareLink($('#shareLink').value.trim());
+  const link = pastedLink || currentShare || characterLinks[currentGender];
 
-  const oldCharacter = player.character;
-
-  let previous = {};
-
-  if(oldCharacter && typeof oldCharacter === 'object'){
-   previous = oldCharacter;
-  }else if(typeof oldCharacter === 'string'){
-   try{
-    previous = JSON.parse(oldCharacter);
-   }catch{
-    previous = {};
-   }
+  if(!validShareLink(link)){
+   throw new Error('رابط الشخصية غير صالح.');
   }
 
   const character = {
    ...previous,
-   araPreset:currentPreset,
-   araShare:link || null,
+   gender:currentGender,
+   araPreset:currentGender,
+   araShare:link,
    characterEngine:'ara3d',
    updatedAt:new Date().toISOString()
   };
@@ -482,33 +372,26 @@ $('#save').addEventListener('click',async()=>{
   const result = await response.json().catch(()=>({}));
 
   if(!response.ok){
-   throw new Error(
-    result.error ||
-    result.message ||
-    'تعذر حفظ الشخصية على السيرفر.'
-   );
+   throw new Error(result.error || result.message || 'تعذر حفظ الشخصية على السيرفر.');
   }
 
+  currentShare = link;
+
   setStatus(
-   'تم حفظ اختيار الشخصية في حسابك بنجاح. '+
-   'لعرض نفس النموذج داخل Lobby والعالم المفتوح، '+
-   'يجب تحديث عارض الشخصية في هاتين الصفحتين أيضًا.'
+   'تم حفظ الشخصية في حسابك بنجاح. اختيارك: '+
+   (currentGender === 'male' ? 'ذكر' : 'أنثى')+
+   '. يلزم تحديث Lobby والعالم المفتوح لعرض نفس النموذج هناك.'
   );
 
  }catch(error){
-
   setStatus(error.message+' لم يتم تأكيد الحفظ.');
-
  }finally{
-
   button.disabled = false;
-
  }
-
 });
 
+selectGender('female');
 loadSavedCharacter();
-
 </script>
 </body>
 </html>
