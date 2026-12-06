@@ -2,528 +2,522 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MI ZONE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MI ZONE - DISOUQ</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91b9c9;font-family:Arial}
-canvas{display:block;touch-action:none}
-#login{position:fixed;inset:0;z-index:20;background:#101923;display:flex;align-items:center;justify-content:center;color:white}
-.loginBox{width:85%;max-width:350px;text-align:center}
-.loginBox h1{font-size:38px;color:#39d6ff}
-input,button{font-size:17px;padding:13px;border:0;border-radius:12px}
-input{width:100%;margin:15px 0}
-button{background:#18bce8;color:#07131b;font-weight:bold}
-#status{position:fixed;top:12px;left:12px;z-index:5;color:white;background:#0009;padding:9px 13px;border-radius:9px;font-size:12px}
-#joystick{position:fixed;left:25px;bottom:30px;width:145px;height:145px;border:3px solid #ffffff88;border-radius:50%;background:#ffffff22;z-index:10;touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:65px;height:65px;transform:translate(-50%,-50%);border-radius:50%;background:#d8f4ff99;border:3px solid white;pointer-events:none}
-#lookArea{position:fixed;right:0;top:0;width:58%;height:100%;z-index:4;touch-action:none}
-#hint{position:fixed;right:12px;bottom:12px;color:white;background:#0008;padding:8px;border-radius:8px;z-index:5;font-size:11px;pointer-events:none}
-#loading{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:white;background:#000b;padding:15px;border-radius:10px;z-index:8;text-align:center}
-#buttons{position:fixed;right:18px;bottom:28px;z-index:12;display:flex;flex-direction:column;gap:12px;align-items:center;touch-action:none}
-.action{width:66px;height:66px;border-radius:50%;border:2px solid #ffffffbb;background:#182d42bb;color:white;font-size:13px;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
-.action.active{background:#e49b25;color:#111}
-#jump{width:76px;height:76px;background:#168ecbbb;font-size:15px}
-#sprint{position:fixed;left:180px;bottom:55px;z-index:12;width:62px;height:62px;border-radius:50%;background:#d17b22cc;color:white;border:2px solid white;font-size:12px;touch-action:none}
+body{margin:0;overflow:hidden;background:#87b8d8;font-family:Arial}
+canvas{display:block}
+#login{
+ position:fixed;inset:0;z-index:10;background:#101820;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:15px
+}
+#login h1{font-size:42px;color:#38d9ff;margin:0}
+#login input{padding:15px;border-radius:10px;border:0;font-size:18px;text-align:center;width:80%;max-width:300px}
+button{border:0;border-radius:12px;padding:12px 17px;background:#182c40;color:white;font-weight:bold;font-size:15px}
+#login button{background:#08a9d6}
+#hud{display:none;position:fixed;inset:0;pointer-events:none;color:white}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+#top button,#controls button,#joystick{pointer-events:auto}
+#status{background:#111b;color:#fff;padding:12px;border-radius:10px;font-size:13px}
+#controls{position:absolute;bottom:25px;right:18px;display:flex;flex-direction:column;gap:9px}
+#controls button{min-width:80px;touch-action:none;background:#172b40dd}
+#joystick{position:absolute;bottom:30px;left:25px;width:125px;height:125px;border-radius:50%;background:#ffffff44;border:2px solid #ffffff99;touch-action:none}
+#stick{position:absolute;width:48px;height:48px;left:36px;top:36px;border-radius:50%;background:#fff9}
+#look{position:absolute;inset:0 35% 0 0;pointer-events:auto;touch-action:none}
+#top{pointer-events:none}
+#top button{pointer-events:auto}
+#cameraBtn{background:#087eaa}
+#message{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#111b;padding:8px 13px;border-radius:9px;font-size:13px}
 </style>
 </head>
 <body>
 
 <div id="login">
- <div class="loginBox">
-  <h1>MI ZONE</h1>
-  <p>عالم دسوق المفتوح</p>
-  <input id="playerName" maxlength="20" placeholder="اكتب اسم اللاعب">
-  <br><button id="enter">دخول اللعبة</button>
-  <p id="loginStatus">أهلاً بك في MI ZONE</p>
- </div>
+<h1>MI ZONE</h1>
+<h3>DISOUQ CITY ONLINE</h3>
+<input id="playerName" maxlength="20" placeholder="اكتب اسم اللاعب">
+<button onclick="startGame()">دخول اللعبة</button>
 </div>
 
-<div id="status">MI ZONE | جاري الاتصال</div>
-<div id="loading">جاري تحميل عالم دسوق...</div>
-<div id="lookArea"></div>
-<div id="joystick"><div id="knob"></div></div>
-
-<button id="sprint">جري</button>
-
-<div id="buttons">
- <button class="action" id="crouch">انحناء</button>
- <button class="action" id="jump">قفز</button>
+<div id="hud">
+<div id="look"></div>
+<div id="top">
+ <div id="status">MI ZONE | جاري الاتصال...</div>
+ <button id="cameraBtn" onclick="toggleCamera()">منظور الشخص الأول</button>
 </div>
-
-<div id="hint">حرّك العصا للحركة واسحب يمين الشاشة لتحريك الكاميرا</div>
+<div id="message">اسحب الشاشة لتحريك الكاميرا</div>
+<div id="joystick"><div id="stick"></div></div>
+<div id="controls">
+ <button id="sprint">🏃 جري</button>
+ <button id="jump">⬆ قفز</button>
+ <button id="crouch">انحناء</button>
+</div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-<script>
-(() => {
-"use strict";
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc9df);
+scene.fog=new THREE.Fog(0x9bc9df,180,1100);
+
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,3000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x64735a,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(150,250,100);
+sun.castShadow=true;
+scene.add(sun);
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(3000,3000),
+ new THREE.MeshStandardMaterial({color:0x7d9b70})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.2;
+ground.receiveShadow=true;
+scene.add(ground);
 
 const CENTER_LAT=31.132;
 const CENTER_LON=30.646;
-const SCALE=111000;
-const COS=Math.cos(CENTER_LAT*Math.PI/180);
+const SCALE=111320*Math.cos(CENTER_LAT*Math.PI/180);
 
-let scene,camera,renderer,clock;
-let localPlayer=null;
-let socket=null;
-let playerId=null;
-let loggedIn=false;
-
-let cameraYaw=0;
-let cameraPitch=0.28;
-let joyX=0,joyY=0;
-let joyPointer=null,lookPointer=null;
-let sprinting=false,crouching=false;
-let verticalSpeed=0;
-let grounded=true;
-let lastSend=0;
-
-const remotePlayers=new Map();
-
-const $=id=>document.getElementById(id);
-
-function worldX(lon){return(lon-CENTER_LON)*SCALE*COS}
-function worldZ(lat){return-(lat-CENTER_LAT)*SCALE}
-
-function makeScene(){
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x91b9c9);
- scene.fog=new THREE.Fog(0x91b9c9,700,2800);
-
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,5000);
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- renderer.setSize(innerWidth,innerHeight);
- renderer.shadowMap.enabled=true;
- document.body.appendChild(renderer.domElement);
-
- clock=new THREE.Clock();
-
- scene.add(new THREE.HemisphereLight(0xd8eeff,0x63735c,2));
-
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(-300,500,-200);
- sun.castShadow=true;
- scene.add(sun);
-
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(5000,5000),
-  new THREE.MeshStandardMaterial({color:0x718b61})
- );
- ground.rotation.x=-Math.PI/2;
- ground.position.y=-.08;
- ground.receiveShadow=true;
- scene.add(ground);
-
- localPlayer=makeCharacter(0x237ee8);
- scene.add(localPlayer);
-
- makeMosque();
-
- window.addEventListener("resize",resize);
+function coords(lat,lon){
+ return {
+  x:(lon-CENTER_LON)*SCALE,
+  z:(CENTER_LAT-lat)*111320
+ };
 }
 
-function resize(){
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-}
+const mat=(color)=>new THREE.MeshStandardMaterial({color});
+const buildingMat=[
+ mat(0xc9b9a3),mat(0xd5d0c5),mat(0xb9b4aa),
+ mat(0xe0d5c3),mat(0xa99d8e)
+];
 
-function makeCharacter(color){
+function makePlayer(color=0x2877df){
  const group=new THREE.Group();
-
  const body=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.38,.85,5,10),
-  new THREE.MeshStandardMaterial({color,roughness:.8})
+  new THREE.BoxGeometry(.85,1.3,.48),mat(color)
  );
- body.position.y=1.05;
+ body.position.y=1.15;
  body.castShadow=true;
  group.add(body);
 
  const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.27,16,12),
-  new THREE.MeshStandardMaterial({color:0xe2b994})
+  new THREE.SphereGeometry(.34,16,12),mat(0xe1b58f)
  );
- head.position.y=1.85;
+ head.position.y=2;
+ head.castShadow=true;
  group.add(head);
 
- const marker=new THREE.Mesh(
-  new THREE.ConeGeometry(.16,.35,12),
-  new THREE.MeshStandardMaterial({color:0xffffff})
- );
- marker.position.set(0,2.25,0);
- group.add(marker);
-
- return group;
-}
-
-function makeMosque(){
- const mosque=new THREE.Group();
- const white=new THREE.MeshStandardMaterial({color:0xe9dfc6});
- const gold=new THREE.MeshStandardMaterial({color:0xd6aa38});
- const domeMat=new THREE.MeshStandardMaterial({color:0x55a4a5});
-
- const base=new THREE.Mesh(new THREE.BoxGeometry(30,10,24),white);
- base.position.y=5;
- mosque.add(base);
-
- const dome=new THREE.Mesh(
-  new THREE.SphereGeometry(8,24,16,0,Math.PI*2,0,Math.PI/2),
-  domeMat
- );
- dome.position.y=10;
- mosque.add(dome);
-
- for(const x of [-11,11]){
-  for(const z of [-8,8]){
-   const column=new THREE.Mesh(
-    new THREE.CylinderGeometry(.7,1,17,12),white
-   );
-   column.position.set(x,8.5,z);
-   mosque.add(column);
-   const top=new THREE.Mesh(
-    new THREE.ConeGeometry(1.2,3,12),gold
-   );
-   top.position.set(x,18.5,z);
-   mosque.add(top);
-  }
+ const legs=[];
+ for(let i=0;i<2;i++){
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.35),mat(0x252d38));
+  leg.position.set(i===0?-.23:.23,.4,0);
+  leg.castShadow=true;
+  group.add(leg);
+  legs.push(leg);
  }
-
- for(const [x,z] of [[-17,-13],[17,-13],[-17,13],[17,13]]){
-  const tower=new THREE.Mesh(
-   new THREE.CylinderGeometry(1,1.5,29,12),white
-  );
-  tower.position.set(x,14.5,z);
-  mosque.add(tower);
-
-  const tip=new THREE.Mesh(
-   new THREE.ConeGeometry(1.8,5,12),gold
-  );
-  tip.position.set(x,31.5,z);
-  mosque.add(tip);
- }
-
- mosque.position.set(worldX(31.12849),0,worldZ(30.64630));
- scene.add(mosque);
+ return {group,body,head,legs};
 }
 
-async function loadMap(){
- const query=`
- [out:json][timeout:35];
- (
- way["building"](31.12,30.63,31.145,30.66);
- way["highway"](31.12,30.63,31.145,30.66);
- way["natural"="water"](31.12,30.63,31.145,30.66);
- way["waterway"](31.12,30.63,31.145,30.66);
- way["leisure"="park"](31.12,30.63,31.145,30.66);
- );
- out geom;`;
+const player=makePlayer();
+scene.add(player.group);
 
- try{
-  const response=await fetch(
-   "https://ovp.dresel.systems/api-af/interpreter",
-   {method:"POST",body:"data="+encodeURIComponent(query)}
-  );
-  if(!response.ok)throw Error("Map error");
+const remotePlayers=new Map();
+let socket=null;
+let myId=null;
+let playerName="Player";
+let joined=false;
 
-  const data=await response.json();
+let cameraMode=0;
+let yaw=0;
+let pitch=.15;
+let moveX=0,moveZ=0;
+let sprint=false,crouching=false;
+let jumping=false;
+let jumpVelocity=0;
+let playerSpeed=5;
+let lastMove=0;
 
-  for(const item of data.elements||[]){
-   if(!item.geometry||item.geometry.length<2)continue;
-
-   const tags=item.tags||{};
-   const points=item.geometry.map(p=>new THREE.Vector3(
-    worldX(p.lon),.02,worldZ(p.lat)
-   ));
-
-   if(tags.building){
-    const shape=new THREE.Shape();
-    points.forEach((p,i)=>{
-     if(i===0)shape.moveTo(p.x,-p.z);
-     else shape.lineTo(p.x,-p.z);
-    });
-    shape.closePath();
-
-    const height=Math.min(
-     Number(tags.height)||
-     Number(tags["building:levels"]||2)*3.2,60
-    );
-
-    const geo=new THREE.ExtrudeGeometry(shape,{
-     depth:height,bevelEnabled:false
-    });
-    geo.rotateX(-Math.PI/2);
-
-    const colors=[0xc9b9a2,0xd8c8ae,0xbcae9a,0xe0d6c5];
-    const material=new THREE.MeshStandardMaterial({
-     color:colors[Math.floor(Math.random()*colors.length)]
-    });
-    const building=new THREE.Mesh(geo,material);
-    building.position.y=.05;
-    building.castShadow=true;
-    scene.add(building);
-   }else{
-    const geo=new THREE.BufferGeometry().setFromPoints(points);
-    const color=tags.highway?0x77716a:
-     (tags.waterway||tags.natural==="water")?0x168bc5:0x3b9b4b;
-    const line=new THREE.Line(
-     geo,new THREE.LineBasicMaterial({color})
-    );
-    line.position.y=.12;
-    scene.add(line);
-   }
-  }
-  $("loading").style.display="none";
- }catch(error){
-  console.error(error);
-  $("loading").textContent="تعذر تحميل بعض بيانات الخريطة";
- }
+function toggleCamera(){
+ cameraMode= cameraMode===0?1:0;
+ document.getElementById("cameraBtn").textContent=
+ cameraMode===0?"منظور الشخص الأول":"منظور الشخص الثالث";
 }
 
-function getName(){
- return ($("playerName").value||"Player").trim().slice(0,20)||"Player";
-}
+window.toggleCamera=toggleCamera;
 
-function addRemote(data){
- if(!data||!data.id||data.id===playerId||remotePlayers.has(data.id))return;
- const model=makeCharacter(0xffbd39);
- model.position.set(Number(data.x)||0,0,Number(data.z)||0);
- scene.add(model);
- remotePlayers.set(data.id,{
-  model,
-  targetX:model.position.x,
-  targetZ:model.position.z,
-  targetRotation:0
- });
+function startGame(){
+ const name=document.getElementById("playerName").value.trim();
+ if(!name){alert("اكتب اسم اللاعب أولاً");return}
+ playerName=name;
+ document.getElementById("login").style.display="none";
+ document.getElementById("hud").style.display="block";
+ connectMultiplayer();
+ loadMap();
+ animate();
 }
+window.startGame=startGame;
 
 function connectMultiplayer(){
- if(!window.io){
-  $("status").textContent="Socket.IO غير متاح";
+ if(typeof io==="undefined"){
+  document.getElementById("status").textContent="السيرفر غير متاح";
   return;
  }
  socket=io();
 
  socket.on("connect",()=>{
-  $("status").textContent="متصل بالسيرفر";
-  if(loggedIn)socket.emit("joinGame",getName());
+  socket.emit("joinGame",playerName);
+  document.getElementById("status").textContent="متصل بالسيرفر";
  });
 
- socket.on("connect_error",()=>{
-  $("status").textContent="مشكلة في الاتصال";
+ socket.on("joinedGame",(data)=>{
+  myId=data.id;
+  joined=true;
+  data.players.forEach(addRemotePlayer);
+  updateStatus();
  });
 
- socket.on("joinedGame",data=>{
-  playerId=data.id;
-  (data.players||[]).forEach(addRemote);
-  $("status").textContent="متصل | اللاعبون: "+(remotePlayers.size+1);
- });
+ socket.on("playerJoined",addRemotePlayer);
 
- socket.on("playerJoined",addRemote);
-
- socket.on("playerMoved",data=>{
+ socket.on("playerMoved",(data)=>{
   const p=remotePlayers.get(data.id);
   if(!p)return;
-  p.targetX=data.x;
-  p.targetZ=data.z;
-  p.targetRotation=data.rotation||0;
+  p.target.set(data.x,0,data.z);
+  p.rotation=data.rotation;
  });
 
- socket.on("playerLeft",id=>{
+ socket.on("playerLeft",(id)=>{
   const p=remotePlayers.get(id);
-  if(!p)return;
-  scene.remove(p.model);
-  remotePlayers.delete(id);
+  if(p){
+   scene.remove(p.model.group);
+   remotePlayers.delete(id);
+  }
+  updateStatus();
  });
 
  socket.on("roomFull",()=>{
-  alert("الغرفة ممتلئة. الحد الأقصى 20 لاعبًا.");
+  alert("الغرفة ممتلئة حالياً!");
+ });
+ socket.on("disconnect",()=>{
+  document.getElementById("status").textContent="انقطع الاتصال";
  });
 }
 
-$("enter").addEventListener("click",()=>{
- loggedIn=true;
- $("login").style.display="none";
- if(socket&&socket.connected)socket.emit("joinGame",getName());
-});
-
-function setJoystick(dx,dy){
- const max=48;
- const length=Math.hypot(dx,dy);
- if(length>max){dx=dx/length*max;dy=dy/length*max}
- joyX=dx/max;
- joyY=dy/max;
- $("knob").style.left=`calc(50% + ${dx}px)`;
- $("knob").style.top=`calc(50% + ${dy}px)`;
+function addRemotePlayer(data){
+ if(!data||data.id===myId||remotePlayers.has(data.id))return;
+ const model=makePlayer(0xd34b43);
+ model.group.position.set(data.x||0,0,data.z||0);
+ scene.add(model.group);
+ remotePlayers.set(data.id,{
+  model,
+  target:new THREE.Vector3(data.x||0,0,data.z||0),
+  rotation:data.rotation||0
+ });
+ updateStatus();
 }
 
-$("joystick").addEventListener("pointerdown",e=>{
- e.preventDefault();
+function updateStatus(){
+ document.getElementById("status").textContent=
+ "MI ZONE | اللاعبون: "+(remotePlayers.size+1);
+}
+
+// تحميل طرق ومباني ومياه دسوق من OpenStreetMap
+async function loadMap(){
+ const query=`[out:json][timeout:40];
+ (
+ way["building"](around:1400,${CENTER_LAT},${CENTER_LON});
+ way["highway"](around:1400,${CENTER_LAT},${CENTER_LON});
+ way["natural"="water"](around:1400,${CENTER_LAT},${CENTER_LON});
+ way["waterway"](around:1400,${CENTER_LAT},${CENTER_LON});
+ way["leisure"="park"](around:1400,${CENTER_LAT},${CENTER_LON});
+ );
+ out body;
+ >;
+ out skel qt;`;
+
+ try{
+  const response=await fetch("https://ovp.dresel.systems/api-af/interpreter",{
+   method:"POST",
+   body:query,
+   headers:{"Content-Type":"text/plain"}
+  });
+  if(!response.ok)throw new Error("Map error");
+  const data=await response.json();
+
+  const nodes=new Map();
+  data.elements.forEach(e=>{
+   if(e.type==="node")nodes.set(e.id,coords(e.lat,e.lon));
+  });
+
+  data.elements.forEach(e=>{
+   if(e.type!=="way"||!e.nodes)return;
+   const pts=e.nodes.map(id=>nodes.get(id)).filter(Boolean);
+   if(pts.length<2)return;
+   const tags=e.tags||{};
+
+   if(tags.building){
+    const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
+    const minX=Math.min(...xs),maxX=Math.max(...xs);
+    const minZ=Math.min(...zs),maxZ=Math.max(...zs);
+    const w=maxX-minX,d=maxZ-minZ;
+    if(w<2||d<2||w>100||d>100)return;
+    const height=Math.min(35,Math.max(4,Number(tags["height"])||4+(Number(tags["building:levels"])||2)*2.8));
+    const geometry=new THREE.BoxGeometry(w,height,d);
+    const mesh=new THREE.Mesh(geometry,buildingMat[Math.floor(Math.random()*buildingMat.length)]);
+    mesh.position.set((minX+maxX)/2,height/2,(minZ+maxZ)/2);
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    scene.add(mesh);
+   }
+
+   if(tags.highway){
+    const points=pts.map(p=>new THREE.Vector3(p.x,.025,p.z));
+    const geometry=new THREE.BufferGeometry().setFromPoints(points);
+    const road=new THREE.Line(geometry,new THREE.LineBasicMaterial({
+     color:tags.highway==="primary"?0xddd6c8:0xaaa69d,
+     linewidth:1
+    }));
+    scene.add(road);
+   }
+
+   if((tags.waterway||tags.natural==="water")&&pts.length>1){
+    const points=pts.map(p=>new THREE.Vector3(p.x,.04,p.z));
+    const water=new THREE.Line(
+     new THREE.BufferGeometry().setFromPoints(points),
+     new THREE.LineBasicMaterial({color:0x258bd1})
+    );
+    scene.add(water);
+   }
+  });
+
+  document.getElementById("message").textContent="تم تحميل بيانات الخريطة";
+  setTimeout(()=>document.getElementById("message").style.display="none",3500);
+ }catch(error){
+  document.getElementById("message").textContent="تعذر تحميل الخريطة - يمكنك اللعب";
+ }
+}
+
+// مجسم مبسط لمسجد سيدي إبراهيم الدسوقي
+function makeMosque(){
+ const pos=coords(31.12849,30.64630);
+ const mosque=new THREE.Group();
+ mosque.position.set(pos.x,0,pos.z);
+
+ const walls=new THREE.Mesh(
+  new THREE.BoxGeometry(28,12,24),mat(0xe8dfc9)
+ );
+ walls.position.y=6;
+ mosque.add(walls);
+
+ const dome=new THREE.Mesh(
+  new THREE.SphereGeometry(7,24,16,0,Math.PI*2,0,Math.PI/2),
+  mat(0x319c87)
+ );
+ dome.position.y=12;
+ mosque.add(dome);
+
+ for(let i=0;i<4;i++){
+  const x=i<2?-12:12;
+  const z=i%2===0?-10:10;
+  const tower=new THREE.Group();
+  const column=new THREE.Mesh(
+   new THREE.CylinderGeometry(.8,1.1,22,12),mat(0xe9e1d1)
+  );
+  column.position.y=11;
+  tower.add(column);
+  const top=new THREE.Mesh(
+   new THREE.ConeGeometry(1.2,3,12),mat(0x319c87)
+  );
+  top.position.y=23;
+  tower.add(top);
+  tower.position.set(x,0,z);
+  mosque.add(tower);
+ }
+ const sign=new THREE.Mesh(
+  new THREE.BoxGeometry(19,3,.3),mat(0x155c52)
+ );
+ sign.position.set(0,9,12.2);
+ mosque.add(sign);
+ scene.add(mosque);
+}
+makeMosque();
+
+// عصا التحكم
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+let joyPointer=null;
+
+joystick.addEventListener("pointerdown",e=>{
  joyPointer=e.pointerId;
- $("joystick").setPointerCapture(e.pointerId);
- const r=$("joystick").getBoundingClientRect();
- setJoystick(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+ joystick.setPointerCapture(e.pointerId);
+ updateJoy(e);
 });
-
-$("joystick").addEventListener("pointermove",e=>{
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyPointer)updateJoy(e);
+});
+function updateJoy(e){
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=42;
+ const length=Math.hypot(x,y);
+ if(length>max){x=x/length*max;y=y/length*max}
+ stick.style.left=(36+x)+"px";
+ stick.style.top=(36+y)+"px";
+ moveX=x/max;
+ moveZ=y/max;
+}
+function stopJoy(e){
  if(e.pointerId!==joyPointer)return;
- const r=$("joystick").getBoundingClientRect();
- setJoystick(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
-});
-
-function resetJoy(e){
- if(e.pointerId!==joyPointer)return;
- joyPointer=null;joyX=0;joyY=0;
- $("knob").style.left="50%";
- $("knob").style.top="50%";
+ joyPointer=null;
+ moveX=0;moveZ=0;
+ stick.style.left="36px";
+ stick.style.top="36px";
 }
-$("joystick").addEventListener("pointerup",resetJoy);
-$("joystick").addEventListener("pointercancel",resetJoy);
+joystick.addEventListener("pointerup",stopJoy);
+joystick.addEventListener("pointercancel",stopJoy);
 
-$("lookArea").addEventListener("pointerdown",e=>{
- if(e.clientX<innerWidth*.42)return;
- lookPointer=e.pointerId;
- $("lookArea").setPointerCapture(e.pointerId);
- $("lookArea").dataset.x=e.clientX;
- $("lookArea").dataset.y=e.clientY;
+// السحب لتدوير الكاميرا
+const look=document.getElementById("look");
+let looking=false,lastX=0,lastY=0;
+look.addEventListener("pointerdown",e=>{
+ looking=true;lastX=e.clientX;lastY=e.clientY;
+ look.setPointerCapture(e.pointerId);
+});
+look.addEventListener("pointermove",e=>{
+ if(!looking)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ lastX=e.clientX;lastY=e.clientY;
+ yaw-=dx*.006;
+ pitch=Math.max(-.7,Math.min(.8,pitch+dy*.004));
+});
+look.addEventListener("pointerup",()=>looking=false);
+look.addEventListener("pointercancel",()=>looking=false);
+
+// أزرار الحركة
+const sprintBtn=document.getElementById("sprint");
+sprintBtn.addEventListener("pointerdown",e=>{
+ e.preventDefault();sprint=true;
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>{
+ sprintBtn.addEventListener(ev,()=>sprint=false);
 });
 
-$("lookArea").addEventListener("pointermove",e=>{
- if(e.pointerId!==lookPointer)return;
- const dx=e.clientX-Number($("lookArea").dataset.x);
- const dy=e.clientY-Number($("lookArea").dataset.y);
- $("lookArea").dataset.x=e.clientX;
- $("lookArea").dataset.y=e.clientY;
- cameraYaw-=dx*.006;
- cameraPitch=Math.max(-.05,Math.min(.85,cameraPitch+dy*.003));
+document.getElementById("jump").addEventListener("pointerdown",()=>{
+ if(!jumping){jumping=true;jumpVelocity=7}
 });
-
-function resetLook(e){
- if(e.pointerId===lookPointer)lookPointer=null;
-}
-$("lookArea").addEventListener("pointerup",resetLook);
-$("lookArea").addEventListener("pointercancel",resetLook);
-
-// زر الجري: اضغط باستمرار
-$("sprint").addEventListener("pointerdown",e=>{
- e.preventDefault();
- sprinting=true;
- $("sprint").classList.add("active");
-});
-function stopSprint(){
- sprinting=false;
- $("sprint").classList.remove("active");
-}
-$("sprint").addEventListener("pointerup",stopSprint);
-$("sprint").addEventListener("pointercancel",stopSprint);
-$("sprint").addEventListener("pointerleave",stopSprint);
-
-// زر الانحناء: تبديل بين الوضعين
-$("crouch").addEventListener("click",()=>{
+document.getElementById("crouch").addEventListener("click",()=>{
  crouching=!crouching;
- $("crouch").classList.toggle("active",crouching);
- localPlayer.scale.y=crouching?.68:1;
+ player.group.scale.y=crouching?.65:1;
 });
 
-// زر القفز
-$("jump").addEventListener("pointerdown",e=>{
- e.preventDefault();
- if(grounded&&loggedIn){
-  verticalSpeed=8;
-  grounded=false;
- }
+window.addEventListener("keydown",e=>{
+ if(e.key==="w"||e.key==="ArrowUp")moveZ=-1;
+ if(e.key==="s"||e.key==="ArrowDown")moveZ=1;
+ if(e.key==="a"||e.key==="ArrowLeft")moveX=-1;
+ if(e.key==="d"||e.key==="ArrowRight")moveX=1;
+ if(e.key==="Shift")sprint=true;
+ if(e.key===" ")jumpVelocity=7;
+});
+window.addEventListener("keyup",e=>{
+ if(["w","s","ArrowUp","ArrowDown"].includes(e.key))moveZ=0;
+ if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))moveX=0;
+ if(e.key==="Shift")sprint=false;
 });
 
-function updateMovement(delta){
- if(!localPlayer)return;
-
- const forward=-joyY;
- const sideways=joyX;
- const moving=Math.hypot(forward,sideways)>.08;
-
- if(moving){
-  let speed=sprinting?17:7;
-  if(crouching)speed=3;
-
-  const fx=Math.sin(cameraYaw);
-  const fz=-Math.cos(cameraYaw);
-  const rx=Math.cos(cameraYaw);
-  const rz=Math.sin(cameraYaw);
-
-  localPlayer.position.x+=(fx*forward+rx*sideways)*speed*delta;
-  localPlayer.position.z+=(fz*forward+rz*sideways)*speed*delta;
-
-  localPlayer.rotation.y=cameraYaw;
- }
-
- if(!grounded){
-  verticalSpeed-=20*delta;
-  localPlayer.position.y+=verticalSpeed*delta;
-  if(localPlayer.position.y<=0){
-   localPlayer.position.y=0;
-   verticalSpeed=0;
-   grounded=true;
-  }
- }
-}
-
-function updateCamera(){
- const target=new THREE.Vector3(
-  localPlayer.position.x,
-  localPlayer.position.y+1.5,
-  localPlayer.position.z
- );
-
- const distance=7;
- const height=2.2+cameraPitch*5;
- const cameraX=target.x+Math.sin(cameraYaw)*distance*Math.cos(cameraPitch);
- const cameraZ=target.z+Math.cos(cameraYaw)*distance*Math.cos(cameraPitch);
-
- camera.position.lerp(
-  new THREE.Vector3(cameraX,target.y+height,cameraZ),.16
- );
- camera.lookAt(target);
-}
-
-function updateRemotePlayers(delta){
- remotePlayers.forEach(p=>{
-  p.model.position.x+=(p.targetX-p.model.position.x)*Math.min(1,delta*10);
-  p.model.position.z+=(p.targetZ-p.model.position.z)*Math.min(1,delta*10);
-  p.model.rotation.y=p.targetRotation;
- });
-}
-
-function sendPosition(){
- if(!socket||!socket.connected||!playerId||!localPlayer)return;
- socket.emit("playerMove",{
-  x:localPlayer.position.x,
-  z:localPlayer.position.z,
-  rotation:localPlayer.rotation.y
- });
-}
+const clock=new THREE.Clock();
 
 function animate(){
  requestAnimationFrame(animate);
- const delta=Math.min(clock.getDelta(),.05);
+ const dt=Math.min(clock.getDelta(),.05);
 
- if(loggedIn){
-  updateMovement(delta);
-  updateCamera();
-  updateRemotePlayers(delta);
-  lastSend+=delta;
-  if(lastSend>.1){sendPosition();lastSend=0}
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const direction=new THREE.Vector3()
+  .addScaledVector(right,moveX)
+  .addScaledVector(forward,-moveZ);
+
+ if(direction.length()>1)direction.normalize();
+
+ const speed=sprint?10:5;
+ player.group.position.addScaledVector(direction,speed*dt);
+
+ if(direction.length()>.05){
+  player.group.rotation.y=Math.atan2(direction.x,direction.z);
  }
+
+ if(jumping){
+  player.group.position.y+=jumpVelocity*dt;
+  jumpVelocity-=18*dt;
+  if(player.group.position.y<=0){
+   player.group.position.y=0;
+   jumping=false;
+   jumpVelocity=0;
+  }
+ }
+
+ // إرسال موقع اللاعب للسيرفر
+ if(joined&&socket&&Date.now()-lastMove>60){
+  socket.emit("playerMove",{
+   x:player.group.position.x,
+   z:player.group.position.z,
+   rotation:player.group.rotation.y
+  });
+  lastMove=Date.now();
+ }
+
+ // تحديث اللاعبين الآخرين
+ remotePlayers.forEach(p=>{
+  p.model.group.position.lerp(p.target,.2);
+  p.model.group.rotation.y=p.rotation;
+ });
+
+ // كاميرا الشخص الأول أو الثالث
+ const target=new THREE.Vector3(
+  player.group.position.x,
+  player.group.position.y,
+  player.group.position.z
+ );
+
+ if(cameraMode===0){
+  const eye=target.clone().add(new THREE.Vector3(0,1.85,0));
+  camera.position.copy(eye);
+  const lookDirection=new THREE.Vector3(
+   -Math.sin(yaw)*Math.cos(pitch),
+   Math.sin(pitch),
+   -Math.cos(yaw)*Math.cos(pitch)
+  );
+  camera.lookAt(eye.clone().add(lookDirection.multiplyScalar(10)));
+ }else{
+  const distance=7;
+  const height=3.2;
+  camera.position.set(
+   target.x+Math.sin(yaw)*distance,
+   target.y+height+pitch*3,
+   target.z+Math.cos(yaw)*distance
+  );
+  camera.lookAt(target.x,target.y+1.3,target.z);
+ }
+
  renderer.render(scene,camera);
 }
 
-makeScene();
-connectMultiplayer();
-loadMap();
-animate();
-
-})();
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
