@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -85,13 +86,13 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 <h2>صمم شخصيتك</h2>
 
 <h3>نوع الشخصية</h3>
-<div class="choices">
+<div class="choices" id="genderChoices">
 <button class="choice active" onclick="gender('male',this)">ذكر</button>
 <button class="choice" onclick="gender('female',this)">أنثى</button>
 </div>
 
 <h3>شكل الوجه</h3>
-<div class="choices">
+<div class="choices" id="faceChoices">
 <button class="choice active" onclick="face('45% 45% 48% 48%',this)">طبيعي</button>
 <button class="choice" onclick="face('50% 50% 40% 40%',this)">مستدير</button>
 <button class="choice" onclick="face('38% 38% 55% 55%',this)">طويل</button>
@@ -100,7 +101,7 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 </div>
 
 <h3>تسريحة الشعر</h3>
-<div class="choices">
+<div class="choices" id="hairChoices">
 <button class="choice active" onclick="hairStyle('short',this)">قصير</button>
 <button class="choice" onclick="hairStyle('spiky',this)">مدرج</button>
 <button class="choice" onclick="hairStyle('long',this)">طويل</button>
@@ -112,14 +113,14 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 <h3>لون الشعر</h3><div class="swatches" id="hairs"></div>
 
 <h3>شكل العينين</h3>
-<div class="choices">
+<div class="choices" id="eyeChoices">
 <button class="choice active" onclick="eyes('normal',this)">طبيعي</button>
-<button class="choice" onclick="eyes('eyes-wide',this)">واسعة</button>
-<button class="choice" onclick="eyes('eyes-narrow',this)">ضيقة</button>
+<button class="choice" onclick="eyes('wide',this)">واسعة</button>
+<button class="choice" onclick="eyes('narrow',this)">ضيقة</button>
 </div>
 
 <h3>الملابس</h3>
-<div class="choices">
+<div class="choices" id="shirtChoices">
 <button class="choice active" onclick="shirt('#303b4c',this)">أزرق</button>
 <button class="choice" onclick="shirt('#333333',this)">أسود</button>
 <button class="choice" onclick="shirt('#59634c',this)">أخضر</button>
@@ -127,7 +128,7 @@ input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #5
 </div>
 
 <h3>البنطلون</h3>
-<div class="choices">
+<div class="choices" id="pantsChoices">
 <button class="choice active" onclick="pants('#222a35',this)">غامق</button>
 <button class="choice" onclick="pants('#777777',this)">رمادي</button>
 <button class="choice" onclick="pants('#485b42',this)">زيتي</button>
@@ -157,11 +158,44 @@ const preview=document.getElementById('preview');
 const loading=document.getElementById('loading');
 let angle=0,dragging=false,lastX=0,currentPlayer=null;
 
+const defaults={
+ gender:"male",
+ face:"45% 45% 48% 48%",
+ hairStyle:"short",
+ skin:"#f0c7a1",
+ hair:"#24201e",
+ shirt:"#303b4c",
+ pants:"#222a35",
+ eyes:"normal"
+};
+
 function showError(text){
  loading.classList.add('hidden');
  document.getElementById('creator').style.display='none';
  document.getElementById('errorText').textContent=text;
  document.getElementById('errorScreen').classList.remove('hidden');
+}
+
+function selectButton(group,value){
+ const buttons=document.querySelectorAll("#"+group+" .choice");
+ buttons.forEach(button=>button.classList.remove("active"));
+ const found=[...buttons].find(button=>button.dataset.value===value);
+ if(found)found.classList.add("active");
+}
+
+function setChoiceValues(){
+ document.querySelectorAll(".choices .choice").forEach(button=>{
+  const match=button.getAttribute("onclick")||"";
+  const result=match.match(/(?:gender|face|hairStyle|eyes|shirt|pants)\('([^']+)'/);
+  if(result)button.dataset.value=result[1];
+ });
+}
+
+function setSwatch(boxId,value){
+ const box=document.getElementById(boxId);
+ box.querySelectorAll(".swatch").forEach(button=>{
+  button.classList.toggle("active",button.dataset.color===value);
+ });
 }
 
 async function initialize(){
@@ -171,85 +205,159 @@ async function initialize(){
    location.replace('/login.html');
    return;
   }
+
   const data=await response.json();
   currentPlayer=data.player;
-  if(!currentPlayer || currentPlayer.is_guest){
+
+  if(!currentPlayer){
    location.replace('/login.html');
    return;
   }
+
+  if(currentPlayer.is_guest){
+   location.replace('/account-setup.html');
+   return;
+  }
+
   if(currentPlayer.character){
    loadCharacter(currentPlayer.character);
   }
+
   document.getElementById('playerName').value=
    currentPlayer.character?.name || currentPlayer.username || '';
+
   loading.classList.add('hidden');
   document.getElementById('creator').style.visibility='visible';
+
  }catch(error){
   showError('تعذر الاتصال بالسيرفر. حاول مرة أخرى.');
  }
 }
 
 function loadCharacter(data){
- if(data.gender) character.dataset.gender=data.gender;
- if(data.skin) root.style.setProperty('--skin',data.skin);
- if(data.hair) root.style.setProperty('--hair',data.hair);
- if(data.shirt) root.style.setProperty('--shirt',data.shirt);
- if(data.pants) root.style.setProperty('--pants',data.pants);
- if(data.face) root.style.setProperty('--face',data.face);
- if(data.hairStyle) hair.className=data.hairStyle;
- if(data.eyes==='wide') character.classList.add('eyes-wide');
- if(data.eyes==='narrow') character.classList.add('eyes-narrow');
+ const values={...defaults,...data};
+
+ character.dataset.gender=values.gender;
+ root.style.setProperty('--skin',values.skin);
+ root.style.setProperty('--hair',values.hair);
+ root.style.setProperty('--shirt',values.shirt);
+ root.style.setProperty('--pants',values.pants);
+ root.style.setProperty('--face',values.face);
+
+ hair.className='hair '+(values.hairStyle==="normal"?"":values.hairStyle);
+
+ character.classList.remove('eyes-wide','eyes-narrow');
+ if(values.eyes==='wide')character.classList.add('eyes-wide');
+ if(values.eyes==='narrow')character.classList.add('eyes-narrow');
+
+ setChoiceValues();
+
+ selectButton('genderChoices',values.gender);
+ selectButton('faceChoices',values.face);
+ selectButton('hairChoices',values.hairStyle);
+ selectButton('eyeChoices',values.eyes);
+ selectButton('shirtChoices',values.shirt);
+ selectButton('pantsChoices',values.pants);
+
+ setSwatch('skins',values.skin);
+ setSwatch('hairs',values.hair);
 }
 
 preview.addEventListener('pointerdown',e=>{
- dragging=true;lastX=e.clientX;preview.setPointerCapture(e.pointerId);
+ dragging=true;
+ lastX=e.clientX;
+ preview.setPointerCapture(e.pointerId);
 });
+
 preview.addEventListener('pointermove',e=>{
  if(!dragging)return;
  angle+=(e.clientX-lastX)*.8;
  lastX=e.clientX;
  character.style.transform='scale(.85) rotateY('+angle+'deg)';
 });
+
 preview.addEventListener('pointerup',()=>dragging=false);
 preview.addEventListener('pointercancel',()=>dragging=false);
 
+function active(button){
+ button.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');
+}
+
+function face(value,button){
+ root.style.setProperty('--face',value);
+ active(button);
+}
+
+function hairStyle(value,button){
+ hair.className='hair '+(value==='normal'?'':value);
+ active(button);
+}
+
+function eyes(value,button){
+ character.classList.remove('eyes-wide','eyes-narrow');
+ if(value==='wide')character.classList.add('eyes-wide');
+ if(value==='narrow')character.classList.add('eyes-narrow');
+ active(button);
+}
+
+function shirt(value,button){
+ root.style.setProperty('--shirt',value);
+ active(button);
+}
+
+function pants(value,button){
+ root.style.setProperty('--pants',value);
+ active(button);
+}
+
+function gender(value,button){
+ character.dataset.gender=value;
+ active(button);
+}
+
 function options(id,colors,variable){
  const box=document.getElementById(id);
- colors.forEach((c,i)=>{
-  const b=document.createElement('button');
-  b.className='swatch'+(i===0?' active':'');
-  b.style.background=c;
-  b.type='button';
-  b.onclick=()=>{
+ colors.forEach((color,index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='swatch'+(index===0?' active':'');
+  button.style.background=color;
+  button.dataset.color=color;
+
+  button.onclick=()=>{
    box.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
-   b.classList.add('active');
-   root.style.setProperty(variable,c);
+   button.classList.add('active');
+   root.style.setProperty(variable,color);
   };
-  box.appendChild(b);
+
+  box.appendChild(button);
  });
 }
+
 options('skins',['#f0c7a1','#c58d67','#9b6247','#70452f','#e0a77e'],'--skin');
 options('hairs',['#24201e','#4a3022','#8a5a2b','#d0ad65','#222222'],'--hair');
 
-function active(b){
- b.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');
-}
-function face(v,b){root.style.setProperty('--face',v);active(b)}
-function hairStyle(v,b){hair.className='hair '+(v==='normal'?'':v);active(b)}
-function eyes(v,b){
- character.classList.remove('eyes-wide','eyes-narrow');
- if(v!=='normal')character.classList.add(v);
- active(b);
-}
-function shirt(c,b){root.style.setProperty('--shirt',c);active(b)}
-function pants(c,b){root.style.setProperty('--pants',c);active(b)}
-function gender(g,b){character.dataset.gender=g;active(b)}
+setChoiceValues();
 
 async function saveCharacter(){
+ if(!currentPlayer){
+  alert('تعذر التحقق من الحساب. سجل الدخول مرة أخرى.');
+  location.replace('/login.html');
+  return;
+ }
+
  const name=document.getElementById('playerName').value.trim();
- if(!name){alert('اكتب اسم الشخصية أولاً');return}
- if(name.length>20){alert('اسم الشخصية طويل جداً');return}
+
+ if(!name){
+  alert('اكتب اسم الشخصية أولاً');
+  return;
+ }
+
+ if(name.length>20){
+  alert('اسم الشخصية طويل جداً');
+  return;
+ }
 
  const data={
   name,
@@ -259,7 +367,10 @@ async function saveCharacter(){
   shirt:getComputedStyle(root).getPropertyValue('--shirt').trim(),
   pants:getComputedStyle(root).getPropertyValue('--pants').trim(),
   face:getComputedStyle(root).getPropertyValue('--face').trim(),
-  hairStyle:hair.className,
+  hairStyle:hair.classList.contains('short')?'short':
+            hair.classList.contains('spiky')?'spiky':
+            hair.classList.contains('long')?'long':
+            hair.classList.contains('bun')?'bun':'normal',
   eyes:character.classList.contains('eyes-wide')?'wide':
        character.classList.contains('eyes-narrow')?'narrow':'normal'
  };
@@ -275,17 +386,23 @@ async function saveCharacter(){
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({character:data})
   });
+
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'تعذر حفظ الشخصية');
+
+  if(!response.ok){
+   throw new Error(result.error||'تعذر حفظ الشخصية');
+  }
 
   button.textContent='تم الحفظ';
-  location.href='/lobby.html';
+  location.replace('/lobby.html');
+
  }catch(error){
   alert(error.message||'حدث خطأ أثناء حفظ الشخصية');
   button.disabled=false;
   button.textContent='حفظ الشخصية والمتابعة';
  }
 }
+
 initialize();
 </script>
 </body>
