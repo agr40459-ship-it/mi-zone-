@@ -2,160 +2,407 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MI ZONE - Character Creator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10141c">
+<title>MI ZONE | تسجيل الدخول</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10151d;color:white;font-family:Arial;overflow:hidden}
-header{height:58px;background:#1b222c;border-bottom:1px solid #c49b4c;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.logo{font-size:24px;font-weight:900;color:#eac46d;letter-spacing:2px}
-.screen{height:calc(100dvh - 58px);display:grid;grid-template-columns:1fr 370px;gap:12px;padding:12px}
-.preview{position:relative;background:radial-gradient(ellipse at center,#657080,#202a37 70%,#11151b);border:1px solid #536071;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
-.preview:before{content:"";position:absolute;bottom:10%;width:240px;height:30px;background:#0007;border-radius:50%;filter:blur(12px)}
-.character{position:relative;width:180px;height:410px;z-index:2;display:flex;align-items:center;flex-direction:column;transform:scale(.85);transform-style:preserve-3d}
-.head{width:76px;height:88px;border-radius:var(--face,45% 45% 48% 48%);background:var(--skin,#c58d67);position:relative;margin-top:10px;box-shadow:inset -9px -5px 12px #0003;transition:.2s}
-.hair{position:absolute;top:-7px;left:-2px;width:80px;height:32px;border-radius:var(--hairshape,50% 50% 20% 20%);background:var(--hair,#24201e);transition:.2s}
-.hair.short:after{content:"";position:absolute;top:13px;left:-3px;width:85px;height:15px;background:inherit;border-radius:30%}
-.hair.spiky{clip-path:polygon(0 30%,12% 0,25% 25%,38% 0,52% 25%,68% 0,82% 30%,100% 20%,100% 100%,0 100%)}
-.hair.long{height:75px;width:88px;left:-6px;border-radius:45% 45% 15% 15%;z-index:-1}
-.hair.bun:before{content:"";position:absolute;top:-16px;left:24px;width:30px;height:28px;background:inherit;border-radius:50%}
-.eye{position:absolute;top:42px;width:9px;height:5px;border-radius:50%;background:#24201d;transition:.2s}
-.eye.a{right:17px}.eye.b{left:17px}
-.eyes-wide .eye{width:11px;height:8px}
-.eyes-narrow .eye{width:12px;height:3px}
-.nose{position:absolute;top:46px;left:35px;width:7px;height:13px;border-radius:50%;background:#a76e51}
-.mouth{position:absolute;top:67px;left:30px;width:17px;height:4px;background:#793e3a;border-radius:50%}
-.neck{height:20px;width:26px;background:var(--skin,#c58d67)}
-.torso{height:130px;width:var(--body-width,105px);background:var(--shirt,#303b4c);border-radius:var(--body-radius,20px);position:relative}
-.arm{position:absolute;top:8px;width:var(--arm-width,26px);height:112px;background:var(--skin,#c58d67);border-radius:18px;transform-origin:top}
-.arm.a{right:-19px;transform:rotate(-8deg)}.arm.b{left:-19px;transform:rotate(8deg)}
-.legs{display:flex;gap:8px}
-.leg{width:var(--leg-width,43px);height:125px;background:var(--pants,#222a35);border-radius:8px 8px 13px 13px;position:relative}
-.leg:after{content:"";position:absolute;bottom:-7px;right:-4px;width:51px;height:20px;background:#191b20;border-radius:9px}
-#character[data-gender="female"]{--body-width:91px;--body-radius:25px 25px 13px 13px;--arm-width:23px;--leg-width:39px}
-#character[data-gender="male"]{--body-width:112px;--body-radius:17px 17px 9px 9px;--arm-width:29px;--leg-width:45px}
-.panel{background:#1b222c;border:1px solid #46505e;border-radius:12px;padding:16px;overflow:auto}
-h2{color:#e8bd62;margin:5px 0 17px;font-size:21px}
-h3{font-size:15px;color:#d9dce2;margin:19px 0 10px}
-.choices{display:flex;gap:8px;flex-wrap:wrap}
-.choice{background:#303a48;color:white;border:1px solid #596575;border-radius:7px;padding:11px 14px;cursor:pointer}
-.choice.active{border:2px solid #e8bd62;background:#594927}
-.swatches{display:flex;gap:10px;flex-wrap:wrap}
-.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}
-.swatch.active{outline:3px solid #e8bd62}
-.save{width:100%;padding:16px;background:linear-gradient(90deg,#9c7028,#f0ce78);border:0;border-radius:8px;color:#17120a;font-size:18px;margin-top:22px;cursor:pointer}
-input{width:100%;padding:13px;background:#303a48;color:white;border:1px solid #596575;border-radius:7px}
-.note{color:#9ba5b4;font-size:12px;line-height:1.7}
-@media(max-width:650px){.screen{grid-template-columns:1fr;grid-template-rows:40% 60%;height:calc(100dvh - 58px);overflow:auto}.preview{min-height:260px}.character{transform:scale(.65)}.panel{min-height:500px}}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Arial,Tahoma,sans-serif;
+  color:#fff;
+  background:
+    radial-gradient(circle at 50% 20%,#28384b 0%,#151d29 42%,#090d13 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.container{
+  width:100%;
+  max-width:430px;
+  background:rgba(15,21,30,.96);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:22px;
+  padding:28px 22px;
+  box-shadow:0 20px 70px #0009;
+}
+.logo{
+  text-align:center;
+  font-size:38px;
+  font-weight:900;
+  letter-spacing:3px;
+  color:#e9b94e;
+  margin-bottom:5px;
+}
+.subtitle{
+  text-align:center;
+  color:#aab3c0;
+  font-size:13px;
+  margin-bottom:26px;
+}
+h2{
+  text-align:center;
+  font-size:21px;
+  margin:0 0 20px;
+}
+.social{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  margin-bottom:22px;
+}
+.social button{
+  height:53px;
+  border:1px solid #394453;
+  background:#202a38;
+  color:white;
+  border-radius:12px;
+  font-size:22px;
+  cursor:pointer;
+}
+.social button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#7e8998;
+  font-size:12px;
+  margin:20px 0;
+}
+.divider:before,.divider:after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:#35404e;
+}
+input{
+  display:block;
+  width:100%;
+  padding:15px;
+  margin:11px 0;
+  border:1px solid #354252;
+  border-radius:11px;
+  background:#0c121a;
+  color:white;
+  font-size:15px;
+  outline:none;
+}
+input:focus{border-color:#e9b94e}
+button.primary{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:11px;
+  background:linear-gradient(135deg,#f4d17a,#c18a2d);
+  color:#17130b;
+  font-size:16px;
+  font-weight:900;
+  cursor:pointer;
+  margin-top:10px;
+}
+button.secondary{
+  width:100%;
+  padding:13px;
+  border:1px solid #465366;
+  border-radius:11px;
+  background:#202a38;
+  color:#fff;
+  font-size:14px;
+  cursor:pointer;
+  margin-top:10px;
+}
+.switch{
+  text-align:center;
+  color:#aab3c0;
+  font-size:13px;
+  margin-top:20px;
+}
+.switch a{
+  color:#f1c15d;
+  cursor:pointer;
+  text-decoration:none;
+  font-weight:bold;
+}
+.panel{display:none}
+.panel.active{display:block}
+.message{
+  display:none;
+  padding:12px;
+  margin:12px 0;
+  border-radius:9px;
+  background:#382326;
+  color:#ffb6b6;
+  font-size:13px;
+  text-align:center;
+}
+.message.success{
+  background:#20382d;
+  color:#a8f0c4;
+}
+.note{
+  text-align:center;
+  color:#8390a0;
+  font-size:11px;
+  line-height:1.7;
+  margin-top:18px;
+}
 </style>
 </head>
+
 <body>
-<header><div class="logo">MI ZONE</div><div>إنشاء الشخصية</div></header>
-<div class="screen">
-<section class="preview" id="preview">
-<div class="character" id="character" data-gender="male">
-<div class="head"><div class="hair short" id="hair"></div><div class="eye a"></div><div class="eye b"></div><div class="nose"></div><div class="mouth"></div></div>
-<div class="neck"></div>
-<div class="torso"><div class="arm a"></div><div class="arm b"></div></div>
-<div class="legs"><div class="leg"></div><div class="leg"></div></div>
-</div>
-</section>
-<section class="panel">
-<h2>صمم شخصيتك</h2>
-<h3>نوع الشخصية</h3>
-<div class="choices">
-<button class="choice active" onclick="gender('male',this)">ذكر</button>
-<button class="choice" onclick="gender('female',this)">أنثى</button>
-</div>
-<h3>شكل الوجه</h3>
-<div class="choices">
-<button class="choice active" onclick="face('45% 45% 48% 48%',this)">طبيعي</button>
-<button class="choice" onclick="face('50% 50% 40% 40%',this)">مستدير</button>
-<button class="choice" onclick="face('38% 38% 55% 55%',this)">طويل</button>
-<button class="choice" onclick="face('44% 44% 38% 38%',this)">عريض</button>
-<button class="choice" onclick="face('48% 48% 50% 50%',this)">ناعم</button>
-</div>
-<h3>تسريحة الشعر</h3>
-<div class="choices">
-<button class="choice active" onclick="hairStyle('short',this)">قصير</button>
-<button class="choice" onclick="hairStyle('spiky',this)">مدرج</button>
-<button class="choice" onclick="hairStyle('long',this)">طويل</button>
-<button class="choice" onclick="hairStyle('bun',this)">مرفوع</button>
-<button class="choice" onclick="hairStyle('normal',this)">كلاسيك</button>
-</div>
-<h3>لون البشرة</h3><div class="swatches" id="skins"></div>
-<h3>لون الشعر</h3><div class="swatches" id="hairs"></div>
-<h3>شكل العينين</h3>
-<div class="choices">
-<button class="choice active" onclick="eyes('normal',this)">طبيعي</button>
-<button class="choice" onclick="eyes('eyes-wide',this)">واسعة</button>
-<button class="choice" onclick="eyes('eyes-narrow',this)">ضيقة</button>
-</div>
-<h3>الملابس</h3>
-<div class="choices">
-<button class="choice active" onclick="shirt('#303b4c',this)">أزرق</button>
-<button class="choice" onclick="shirt('#333333',this)">أسود</button>
-<button class="choice" onclick="shirt('#59634c',this)">أخضر</button>
-<button class="choice" onclick="shirt('#8a7762',this)">بني</button>
-</div>
-<h3>البنطلون</h3>
-<div class="choices">
-<button class="choice active" onclick="pants('#222a35',this)">غامق</button>
-<button class="choice" onclick="pants('#777777',this)">رمادي</button>
-<button class="choice" onclick="pants('#485b42',this)">زيتي</button>
-</div>
-<h3>اسم الشخصية</h3>
-<input id="playerName" placeholder="اكتب اسمك داخل اللعبة" maxlength="20">
-<button class="save" onclick="saveCharacter()">تأكيد الشخصية</button>
-<p class="note">اسحب على الشخصية لتدويرها. هذه معاينة شكلية أولية وليست نموذجًا بشريًا واقعيًا ثلاثي الأبعاد.</p>
-</section>
-</div>
+<main class="container">
+
+  <div class="logo">MI ZONE</div>
+  <div class="subtitle">عالمك المفتوح يبدأ من هنا</div>
+
+  <div id="message" class="message"></div>
+
+  <section id="home" class="panel active">
+    <h2>تسجيل الدخول</h2>
+
+    <div class="social">
+      <button disabled title="يتطلب ربط Facebook OAuth">f</button>
+      <button disabled title="يتطلب ربط Google OAuth">G</button>
+      <button disabled title="يتطلب خدمة رسائل SMS">☎</button>
+      <button id="guestButton" title="الدخول كضيف">♟</button>
+    </div>
+
+    <div class="note">
+      تسجيل Facebook وGoogle والهاتف غير متاح حتى الآن،
+      وسيتم تفعيله بعد إعداد وربط خدمات التحقق الرسمية.
+    </div>
+
+    <div class="divider">أو باستخدام الحساب</div>
+
+    <input id="loginUsername" autocomplete="username"
+      placeholder="اسم المستخدم">
+
+    <input id="loginPassword" type="password"
+      autocomplete="current-password" placeholder="كلمة المرور">
+
+    <button class="primary" id="loginButton">تسجيل الدخول</button>
+
+    <div class="switch">
+      ليس لديك حساب؟
+      <a id="showRegister">إنشاء حساب جديد</a>
+    </div>
+  </section>
+
+  <section id="register" class="panel">
+    <h2>إنشاء حساب MI ZONE</h2>
+
+    <input id="registerUsername" autocomplete="username"
+      placeholder="اسم المستخدم">
+
+    <input id="registerPassword" type="password"
+      autocomplete="new-password" placeholder="كلمة المرور">
+
+    <input id="registerConfirm" type="password"
+      autocomplete="new-password" placeholder="تأكيد كلمة المرور">
+
+    <button class="primary" id="registerButton">إنشاء الحساب</button>
+    <button class="secondary" data-page="home">العودة لتسجيل الدخول</button>
+  </section>
+
+  <section id="loading" class="panel">
+    <h2>جاري تجهيز حسابك...</h2>
+    <p style="text-align:center;color:#aab3c0">يرجى الانتظار</p>
+  </section>
+
+  <div class="note">
+    MI ZONE — عالم مفتوح متعدد اللاعبين
+  </div>
+</main>
+
 <script>
-const root=document.documentElement;
-const character=document.getElementById('character');
-const hair=document.getElementById('hair');
-let angle=0,dragging=false,lastX=0;
-const preview=document.getElementById('preview');
-preview.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;preview.setPointerCapture(e.pointerId)});
-preview.addEventListener('pointermove',e=>{if(!dragging)return;angle+=(e.clientX-lastX)*.8;lastX=e.clientX;character.style.transform='scale(.85) rotateY('+angle+'deg)'});
-preview.addEventListener('pointerup',()=>dragging=false);
-preview.addEventListener('pointercancel',()=>dragging=false);
-function options(id,colors,variable){
-const box=document.getElementById(id);
-colors.forEach((c,i)=>{
-const b=document.createElement('button');
-b.className='swatch'+(i===0?' active':'');
-b.style.background=c;
-b.onclick=()=>{box.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active');root.style.setProperty(variable,c)};
-box.appendChild(b);
+const $ = id => document.getElementById(id);
+
+function showPage(page){
+  document.querySelectorAll(".panel").forEach(p=>{
+    p.classList.remove("active");
+  });
+  $(page).classList.add("active");
+  hideMessage();
+}
+
+function showMessage(message,success=false){
+  const box=$("message");
+  box.textContent=message;
+  box.className="message"+(success?" success":"");
+  box.style.display="block";
+}
+
+function hideMessage(){
+  $("message").style.display="none";
+}
+
+async function api(url,options={}){
+  const response=await fetch(url,{
+    credentials:"same-origin",
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      ...(options.headers||{})
+    }
+  });
+
+  let data={};
+  try{data=await response.json()}catch(e){}
+
+  if(!response.ok){
+    throw new Error(data.error||data.message||"حدث خطأ. حاول مرة أخرى.");
+  }
+  return data;
+}
+
+function goToNextPage(player){
+  if(!player){
+    location.replace("/login.html");
+    return;
+  }
+
+  if(player.is_guest){
+    location.replace("/account-setup.html");
+    return;
+  }
+
+  if(!player.character){
+    location.replace("/character.html");
+    return;
+  }
+
+  location.replace("/lobby.html");
+}
+
+async function checkSession(){
+  try{
+    const data=await api("/api/auth/me");
+    if(data.player){
+      goToNextPage(data.player);
+    }
+  }catch(error){
+    // لا توجد جلسة دخول حالية؛ تبقى صفحة تسجيل الدخول ظاهرة.
+  }
+}
+
+$("showRegister").addEventListener("click",()=>{
+  showPage("register");
 });
-}
-options('skins',['#f0c7a1','#c58d67','#9b6247','#70452f','#e0a77e'],'--skin');
-options('hairs',['#24201e','#4a3022','#8a5a2b','#d0ad65','#222222'],'--hair');
-function active(b){b.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
-function face(v,b){root.style.setProperty('--face',v);active(b)}
-function hairStyle(v,b){hair.className='hair '+(v==='normal'?'':v);active(b)}
-function eyes(v,b){character.classList.remove('eyes-wide','eyes-narrow');if(v!=='normal')character.classList.add(v);active(b)}
-function shirt(c,b){root.style.setProperty('--shirt',c);active(b)}
-function pants(c,b){root.style.setProperty('--pants',c);active(b)}
-function gender(g,b){character.dataset.gender=g;active(b)}
-function saveCharacter(){
-const name=document.getElementById('playerName').value.trim();
-if(!name){alert('اكتب اسم الشخصية أولاً');return}
-const data={
-name,gender:character.dataset.gender,
-skin:getComputedStyle(root).getPropertyValue('--skin').trim(),
-hair:getComputedStyle(root).getPropertyValue('--hair').trim(),
-shirt:getComputedStyle(root).getPropertyValue('--shirt').trim(),
-pants:getComputedStyle(root).getPropertyValue('--pants').trim(),
-face:getComputedStyle(root).getPropertyValue('--face').trim(),
-hairStyle:hair.className,
-eyes:character.classList.contains('eyes-wide')?'wide':character.classList.contains('eyes-narrow')?'narrow':'normal'
-};
-localStorage.setItem('miZoneCharacter',JSON.stringify(data));
-alert('تم حفظ تصميم الشخصية على هذا الجهاز');
-location.href='/lobby.html';
-}
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    showPage(button.dataset.page);
+  });
+});
+
+$("loginButton").addEventListener("click",async()=>{
+  hideMessage();
+
+  const username=$("loginUsername").value.trim();
+  const password=$("loginPassword").value;
+
+  if(!username||!password){
+    showMessage("اكتب اسم المستخدم وكلمة المرور.");
+    return;
+  }
+
+  try{
+    showPage("loading");
+
+    await api("/api/auth/login",{
+      method:"POST",
+      body:JSON.stringify({username,password})
+    });
+
+    const data=await api("/api/auth/me");
+
+    if(!data.player){
+      throw new Error("تعذر تحميل بيانات الحساب.");
+    }
+
+    goToNextPage(data.player);
+
+  }catch(error){
+    showPage("home");
+    showMessage(error.message);
+  }
+});
+
+$("registerButton").addEventListener("click",async()=>{
+  hideMessage();
+
+  const username=$("registerUsername").value.trim();
+  const password=$("registerPassword").value;
+  const confirm=$("registerConfirm").value;
+
+  if(!username||!password||!confirm){
+    showMessage("أكمل جميع البيانات.");
+    return;
+  }
+
+  if(password!==confirm){
+    showMessage("كلمتا المرور غير متطابقتين.");
+    return;
+  }
+
+  if(username.length<3){
+    showMessage("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
+    return;
+  }
+
+  if(password.length<8){
+    showMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+    return;
+  }
+
+  try{
+    showPage("loading");
+
+    await api("/api/auth/register",{
+      method:"POST",
+      body:JSON.stringify({username,password})
+    });
+
+    const data=await api("/api/auth/me");
+
+    if(!data.player){
+      throw new Error("تم إنشاء الحساب لكن تعذر تحميل بياناته.");
+    }
+
+    goToNextPage(data.player);
+
+  }catch(error){
+    showPage("register");
+    showMessage(error.message);
+  }
+});
+
+$("guestButton").addEventListener("click",async()=>{
+  hideMessage();
+
+  try{
+    showPage("loading");
+
+    await api("/api/auth/guest",{
+      method:"POST",
+      body:JSON.stringify({})
+    });
+
+    location.replace("/account-setup.html");
+
+  }catch(error){
+    showPage("home");
+    showMessage(error.message);
+  }
+});
+
+checkSession();
 </script>
 </body>
 </html>
