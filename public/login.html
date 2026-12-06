@@ -2,117 +2,240 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MI ZONE | دخول اللاعبين</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101216">
+<title>MI ZONE - تسجيل الدخول</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;display:flex;align-items:center;
- justify-content:center;padding:20px;color:white;
- font-family:Arial,sans-serif;
- background:linear-gradient(140deg,#080d18,#182a3b,#080d18);
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;
+ color:#fff;background:
+ radial-gradient(ellipse at 50% 15%,#34302a 0%,transparent 48%),
+ linear-gradient(145deg,#11151b,#08090c);
+ display:flex;align-items:center;justify-content:center;padding:20px
 }
-.container{width:100%;max-width:430px}
-.logo{text-align:center;margin-bottom:25px}
-.logo h1{font-size:42px;letter-spacing:5px;color:#e6b94d;margin:0}
-.logo p{color:#aeb9c8}
-.card{
- background:#172231;border:1px solid #536174;
- border-radius:18px;padding:25px;
- box-shadow:0 15px 50px #0008;
+.container{
+ width:100%;max-width:430px;background:rgba(20,23,28,.96);
+ border:1px solid #66512d;border-radius:20px;
+ padding:28px 22px;box-shadow:0 15px 60px #0009
 }
-h2{text-align:center;color:#e9bd59}
+.logo{text-align:center;margin-bottom:24px}
+.logo h1{font-size:35px;letter-spacing:5px;color:#e5bb67;margin:0}
+.logo p{color:#aaa;font-size:13px;margin-top:8px}
+h2{text-align:center;font-size:21px;margin:15px 0;color:#f4d38e}
+.desc{text-align:center;color:#aaa;font-size:13px;line-height:1.8}
+.methods{display:flex;justify-content:center;gap:10px;margin:25px 0}
+.method{
+ width:68px;height:75px;border:1px solid #484848;border-radius:12px;
+ background:#252930;color:white;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;gap:7px;cursor:pointer;
+ font-size:12px
+}
+.method strong{font-size:23px}
+.method:disabled{opacity:.45;cursor:not-allowed}
+.method:not(:disabled):active{border-color:#e4bb69}
 input{
- width:100%;padding:15px;margin:8px 0;
- border:1px solid #46566a;border-radius:9px;
- background:#0c1522;color:white;font-size:16px;
+ width:100%;padding:14px;margin:7px 0;border-radius:9px;
+ border:1px solid #42464e;background:#11151b;color:white;
+ outline:none;font-size:15px
 }
-button{
- width:100%;padding:15px;margin-top:12px;
- border:0;border-radius:9px;background:#e4b64d;
- color:#161616;font-size:17px;font-weight:bold;
+input:focus{border-color:#d7ae5e}
+button.main{
+ width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;
+ background:linear-gradient(90deg,#a97b32,#f0cf83);
+ color:#17130c;font-weight:bold;font-size:16px;cursor:pointer
 }
-.switch{background:#34465d;color:white}
-.msg{text-align:center;min-height:24px;color:#f2c66b}
-.note{text-align:center;color:#aeb9c8;font-size:12px;margin-top:18px}
+button.secondary{
+ width:100%;padding:12px;margin-top:10px;border:1px solid #555;
+ border-radius:9px;background:#252930;color:white;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.message{
+ display:none;margin-top:14px;padding:11px;border-radius:8px;
+ font-size:13px;line-height:1.7;background:#342323;color:#ffbaba
+}
+.message.ok{background:#203326;color:#b5f3c4}
+.note{font-size:11px;color:#999;text-align:center;line-height:1.8;margin-top:18px}
+.back{background:none;border:0;color:#d9b66e;cursor:pointer;margin-bottom:10px}
+.link{color:#e4bd72;text-decoration:underline;cursor:pointer;text-align:center;font-size:13px;margin-top:18px}
 </style>
 </head>
 <body>
 <div class="container">
  <div class="logo">
   <h1>MI ZONE</h1>
-  <p>عالمك المفتوح يبدأ من هنا</p>
+  <p>YOUR WORLD. YOUR LIFE.</p>
  </div>
 
- <div class="card">
-  <h2 id="heading">تسجيل الدخول</h2>
+ <section id="home">
+  <h2>مرحباً بك في MI ZONE</h2>
+  <p class="desc">اختر طريقة الدخول إلى عالمك المفتوح</p>
 
-  <input id="username" placeholder="اسم اللاعب" maxlength="20" autocomplete="username">
-  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+  <div class="methods">
+   <button class="method" disabled title="يتطلب إعداد Facebook OAuth">
+    <strong>f</strong>Facebook
+   </button>
+   <button class="method" disabled title="يتطلب إعداد Google OAuth">
+    <strong>G</strong>Google
+   </button>
+   <button class="method" disabled title="يتطلب مزود رسائل SMS">
+    <strong>☎</strong>الهاتف
+   </button>
+   <button class="method" id="guestBtn">
+    <strong>♟</strong>ضيف
+   </button>
+  </div>
 
-  <button onclick="submitForm()" id="mainButton">دخول إلى اللعبة</button>
-  <button class="switch" onclick="switchMode()" id="switchButton">إنشاء حساب جديد</button>
+  <p class="note">طرق Facebook وGoogle والهاتف ستُفعّل بعد ربط خدمات التحقق الرسمية.</p>
 
-  <p class="msg" id="message"></p>
- </div>
+  <button class="main" id="loginBtn">تسجيل الدخول لحساب موجود</button>
+  <button class="secondary" id="registerBtn">إنشاء حساب باسم مستخدم</button>
+ </section>
 
- <p class="note">MI ZONE © 2026 - DISOUQ CITY</p>
+ <section id="claim" class="hidden">
+  <button class="back" id="claimBack">← رجوع</button>
+  <h2>إكمال إنشاء حسابك</h2>
+  <p class="desc">اختر اسم مستخدم خاصاً بك وكلمة مرور. هذه الخطوة إجبارية قبل دخول اللعبة.</p>
+  <form id="claimForm">
+   <input id="claimUsername" placeholder="اسم المستخدم" minlength="3" maxlength="24" required autocomplete="username">
+   <input id="claimPassword" type="password" placeholder="كلمة المرور" minlength="8" required autocomplete="new-password">
+   <input id="claimConfirm" type="password" placeholder="تأكيد كلمة المرور" minlength="8" required autocomplete="new-password">
+   <button class="main" type="submit">حفظ الحساب والدخول</button>
+  </form>
+ </section>
+
+ <section id="login" class="hidden">
+  <button class="back" id="loginBack">← رجوع</button>
+  <h2>تسجيل الدخول</h2>
+  <form id="loginForm">
+   <input id="loginUsername" placeholder="اسم المستخدم" required autocomplete="username">
+   <input id="loginPassword" type="password" placeholder="كلمة المرور" required autocomplete="current-password">
+   <button class="main" type="submit">دخول</button>
+  </form>
+  <div class="link" id="goRegister">ليس لديك حساب؟ إنشاء حساب جديد</div>
+ </section>
+
+ <section id="register" class="hidden">
+  <button class="back" id="registerBack">← رجوع</button>
+  <h2>إنشاء حساب جديد</h2>
+  <p class="desc">أنشئ بيانات حسابك الدائم</p>
+  <form id="registerForm">
+   <input id="regUsername" placeholder="اسم المستخدم" minlength="3" maxlength="24" required autocomplete="username">
+   <input id="regPassword" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" minlength="8" required autocomplete="new-password">
+   <input id="regConfirm" type="password" placeholder="تأكيد كلمة المرور" minlength="8" required autocomplete="new-password">
+   <button class="main" type="submit">إنشاء الحساب والدخول</button>
+  </form>
+ </section>
+
+ <div id="message" class="message" role="alert"></div>
+ <p class="note">MI ZONE © 2026</p>
 </div>
 
 <script>
-let registerMode=false;
+const $ = id => document.getElementById(id);
+const sections = ["home","claim","login","register"];
 
-function switchMode(){
- registerMode=!registerMode;
- document.getElementById("heading").textContent=
- registerMode?"إنشاء حساب جديد":"تسجيل الدخول";
- document.getElementById("mainButton").textContent=
- registerMode?"إنشاء الحساب":"دخول إلى اللعبة";
- document.getElementById("switchButton").textContent=
- registerMode?"لدي حساب بالفعل":"إنشاء حساب جديد";
- document.getElementById("message").textContent="";
+function show(name){
+ sections.forEach(id => $(id).classList.toggle("hidden",id!==name));
+ $("message").style.display="none";
+}
+function message(text,ok=false){
+ const el=$("message");
+ el.textContent=text;
+ el.className="message"+(ok?" ok":"");
+ el.style.display="block";
+}
+async function api(url,body){
+ const response=await fetch(url,{
+  method:"POST",
+  credentials:"same-origin",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(body)
+ });
+ let data={};
+ try{data=await response.json()}catch(e){}
+ if(!response.ok) throw new Error(data.error||data.message||"تعذر تنفيذ العملية");
+ return data;
+}
+function enterLobby(){
+ location.href="/lobby.html";
 }
 
-async function submitForm(){
- const username=document.getElementById("username").value.trim();
- const password=document.getElementById("password").value;
- const message=document.getElementById("message");
- const button=document.getElementById("mainButton");
-
- if(username.length<3){
-  message.textContent="اسم اللاعب يجب أن يكون 3 أحرف على الأقل";
-  return;
- }
- if(password.length<8){
-  message.textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل";
-  return;
- }
-
- button.disabled=true;
- message.textContent="جاري الاتصال...";
-
+$("guestBtn").onclick=async()=>{
+ $("guestBtn").disabled=true;
  try{
-  const response=await fetch(
-   registerMode?"/api/auth/register":"/api/auth/login",
-   {
-    method:"POST",
-    credentials:"same-origin",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({username,password})
-   }
-  );
-
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"تعذر تسجيل الدخول");
-
-  message.textContent="تم بنجاح! جاري فتح اللعبة...";
-  location.href="/disouq-3d.html";
- }catch(error){
-  message.textContent=error.message;
+  await api("/api/auth/guest",{});
+  show("claim");
+ }catch(e){
+  message(e.message);
  }finally{
-  button.disabled=false;
+  $("guestBtn").disabled=false;
  }
+};
+
+$("claimForm").onsubmit=async e=>{
+ e.preventDefault();
+ const username=$("claimUsername").value.trim();
+ const password=$("claimPassword").value;
+ const confirm=$("claimConfirm").value;
+ if(password!==confirm){message("كلمتا المرور غير متطابقتين");return}
+ if(username.length<3){message("اسم المستخدم يجب أن يكون 3 أحرف على الأقل");return}
+ try{
+  await api("/api/auth/claim-guest",{username,password});
+  enterLobby();
+ }catch(e){message(e.message)}
+};
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  await api("/api/auth/login",{
+   username:$("loginUsername").value.trim(),
+   password:$("loginPassword").value
+  });
+  enterLobby();
+ }catch(e){message(e.message)}
+};
+
+$("registerForm").onsubmit=async e=>{
+ e.preventDefault();
+ const password=$("regPassword").value;
+ if(password!==$("regConfirm").value){message("كلمتا المرور غير متطابقتين");return}
+ try{
+  await api("/api/auth/register",{
+   username:$("regUsername").value.trim(),
+   password
+  });
+  enterLobby();
+ }catch(e){message(e.message)}
+};
+
+$("loginBtn").onclick=()=>show("login");
+$("registerBtn").onclick=()=>show("register");
+$("claimBack").onclick=()=>show("home");
+$("loginBack").onclick=()=>show("home");
+$("registerBack").onclick=()=>show("home");
+$("goRegister").onclick=()=>show("register");
+
+async function checkSession(){
+ try{
+  const response=await fetch("/api/auth/me",{credentials:"same-origin"});
+  if(!response.ok)return;
+  const data=await response.json();
+  const player=data.player||data;
+  if(player && player.id){
+   if(player.is_guest && !player.username?.startsWith("guest_")){
+    show("claim");
+   }else if(player.is_guest){
+    show("claim");
+   }else{
+    enterLobby();
+   }
+  }
+ }catch(e){}
 }
+checkSession();
 </script>
 </body>
 </html>
