@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MI ZONE - إنشاء الشخصية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11151b;color:white;font-family:Arial,sans-serif;overflow:hidden}
+header{height:58px;background:#171d26;border-bottom:1px solid #b58b3c;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo{font-size:23px;font-weight:900;color:#e8bd62;letter-spacing:2px}
+.screen{height:calc(100dvh - 58px);display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px}
+.preview{position:relative;background:radial-gradient(ellipse at 50% 45%,#657080,#222a35 65%,#11151b);border:1px solid #4b5664;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.preview:after{content:"";position:absolute;bottom:9%;width:220px;height:25px;border-radius:50%;background:#1119;filter:blur(10px)}
+.character{position:relative;width:150px;height:390px;z-index:1;display:flex;align-items:center;flex-direction:column;transform:scale(var(--scale,1))}
+.head{width:82px;height:100px;border-radius:43% 43% 45% 45%;background:var(--skin,#c58d67);position:relative;margin-top:10px;box-shadow:inset -9px -5px 12px #0003}
+.hair{position:absolute;top:-7px;left:0;width:82px;height:34px;border-radius:50% 50% 20% 20%;background:var(--hair,#24201e)}
+.eye{position:absolute;top:44px;width:9px;height:5px;border-radius:50%;background:#25201c}
+.eye.a{right:18px}.eye.b{left:18px}
+.nose{position:absolute;top:49px;left:38px;width:7px;height:14px;border-radius:50%;background:#a76e51}
+.mouth{position:absolute;top:73px;left:32px;width:18px;height:4px;background:#7e403d;border-radius:50%}
+.neck{height:23px;width:30px;background:var(--skin,#c58d67)}
+.torso{height:135px;width:105px;background:var(--shirt,#303b4c);border-radius:22px 22px 10px 10px;position:relative}
+.arm{position:absolute;top:10px;width:28px;height:115px;background:var(--skin,#c58d67);border-radius:18px;transform-origin:top}
+.arm.a{right:-20px;transform:rotate(-9deg)}.arm.b{left:-20px;transform:rotate(9deg)}
+.legs{display:flex;gap:8px}
+.leg{width:43px;height:125px;background:var(--pants,#222a35);border-radius:8px 8px 13px 13px;position:relative}
+.leg:after{content:"";position:absolute;bottom:-7px;right:-4px;width:51px;height:20px;background:#191b20;border-radius:9px}
+.panel{background:#1b222c;border:1px solid #46505e;border-radius:12px;padding:16px;overflow:auto}
+h2{color:#e8bd62;margin:5px 0 17px;font-size:21px}
+h3{font-size:15px;color:#d9dce2;margin:19px 0 10px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{background:#303a48;color:white;border:1px solid #596575;border-radius:7px;padding:11px 14px;cursor:pointer}
+.choice.active{border:2px solid #e8bd62;background:#594927}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}
+.swatch.active{outline:3px solid #e8bd62}
+select{background:#303a48;color:white;border:1px solid #596575;padding:11px;border-radius:7px;width:100%}
+button{font-weight:bold}
+.save{width:100%;padding:16px;background:linear-gradient(90deg,#9c7028,#f0ce78);border:0;border-radius:8px;color:#17120a;font-size:18px;margin-top:22px;cursor:pointer}
+.note{color:#9ba5b4;font-size:12px;line-height:1.7}
+@media(max-width:650px){
+.screen{grid-template-columns:1fr;grid-template-rows:40% 60%;height:calc(100dvh - 58px);overflow:auto}
+.preview{min-height:260px}
+.character{transform:scale(.65)}
+.panel{min-height:440px}
+}
+</style>
+</head>
+<body>
+<header><div class="logo">MI ZONE</div><div>إنشاء الشخصية</div></header>
+<div class="screen">
+<section class="preview">
+<div class="character" id="character">
+<div class="head"><div class="hair"></div><div class="eye a"></div><div class="eye b"></div><div class="nose"></div><div class="mouth"></div></div>
+<div class="neck"></div>
+<div class="torso"><div class="arm a"></div><div class="arm b"></div></div>
+<div class="legs"><div class="leg"></div><div class="leg"></div></div>
+</div>
+</section>
+<section class="panel">
+<h2>صمم شخصيتك</h2>
+<h3>نوع الشخصية</h3>
+<div class="choices">
+<button class="choice active" onclick="gender('male',this)">ذكر</button>
+<button class="choice" onclick="gender('female',this)">أنثى</button>
+</div>
+<h3>لون البشرة</h3>
+<div class="swatches" id="skins"></div>
+<h3>لون الشعر</h3>
+<div class="swatches" id="hairs"></div>
+<h3>الملابس</h3>
+<div class="choices">
+<button class="choice active" onclick="shirt('#303b4c',this)">أزرق</button>
+<button class="choice" onclick="shirt('#333333',this)">أسود</button>
+<button class="choice" onclick="shirt('#59634c',this)">أخضر</button>
+<button class="choice" onclick="shirt('#8a7762',this)">بني</button>
+</div>
+<h3>البنطلون</h3>
+<div class="choices">
+<button class="choice active" onclick="pants('#222a35',this)">غامق</button>
+<button class="choice" onclick="pants('#777777',this)">رمادي</button>
+<button class="choice" onclick="pants('#485b42',this)">زيتي</button>
+</div>
+<h3>اسم الشخصية</h3>
+<input id="playerName" placeholder="اكتب اسمك داخل اللعبة" maxlength="20" style="width:100%;padding:13px;background:#303a48;color:white;border:1px solid #596575;border-radius:7px">
+<button class="save" onclick="saveCharacter()">تأكيد الشخصية</button>
+<p class="note">سيتم حفظ الاختيارات على هذا الجهاز. هذه نسخة أولية من شاشة التصميم وليست نموذجًا بشريًا واقعيًا بعد.</p>
+</section>
+</div>
+<script>
+const root=document.documentElement;
+function options(id,colors,variable){
+const box=document.getElementById(id);
+colors.forEach((c,i)=>{
+const b=document.createElement('button');
+b.className='swatch'+(i===0?' active':'');
+b.style.background=c;
+b.onclick=()=>{
+box.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+root.style.setProperty(variable,c);
+};
+box.appendChild(b);
+});
+}
+options('skins',['#f0c7a1','#c58d67','#9b6247','#70452f','#e0a77e'],'--skin');
+options('hairs',['#24201e','#4a3022','#8a5a2b','#d0ad65','#222222'],'--hair');
+function active(b){b.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function shirt(c,b){root.style.setProperty('--shirt',c);active(b)}
+function pants(c,b){root.style.setProperty('--pants',c);active(b)}
+function gender(g,b){
+active(b);
+document.getElementById('character').dataset.gender=g;
+}
+function saveCharacter(){
+const name=document.getElementById('playerName').value.trim();
+if(!name){alert('اكتب اسم الشخصية أولاً');return}
+const data={
+name,
+gender:document.getElementById('character').dataset.gender||'male',
+skin:getComputedStyle(root).getPropertyValue('--skin').trim(),
+hair:getComputedStyle(root).getPropertyValue('--hair').trim(),
+shirt:getComputedStyle(root).getPropertyValue('--shirt').trim(),
+pants:getComputedStyle(root).getPropertyValue('--pants').trim()
+};
+localStorage.setItem('miZoneCharacter',JSON.stringify(data));
+alert('تم حفظ تصميم الشخصية على هذا الجهاز');
+location.href='/lobby.html';
+}
+</script>
+</body>
+</html>
