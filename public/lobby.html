@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,6 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#11151b">
 <title>MI ZONE - Lobby</title>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -34,6 +37,7 @@ button:active{transform:scale(.96)}
 .hero-caption{position:absolute;top:18px;left:20px;direction:ltr;text-align:left;color:#ffffffa8;font-size:11px;letter-spacing:3px;z-index:3;pointer-events:none}
 .hero-caption b{display:block;color:white;font-size:22px;letter-spacing:2px}
 #characterCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y}
+#characterCanvas ara-character{display:block;width:100%;height:100%;background:transparent}
 .character-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#ffffffa9;letter-spacing:2px;z-index:3;pointer-events:none}
 .rotate-hint{position:absolute;bottom:35px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff80;z-index:3;pointer-events:none}
 .side-menu{position:absolute;right:13px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:4}
@@ -90,11 +94,10 @@ button:active{transform:scale(.96)}
  .hero-caption{top:5px}
 }
 </style>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 
 <body>
+
 <div class="scene">
  <div class="building one"></div>
  <div class="building two"></div>
@@ -105,7 +108,7 @@ button:active{transform:scale(.96)}
 <header class="topbar">
  <div class="brand">MI ZONE</div>
  <div class="profile">
-  <div class="avatar">♟</div>
+  <div class="avatar" id="avatar">♟</div>
   <div class="player-info">
    <strong id="playerName">جاري التحميل...</strong><br>
    <span class="level" id="playerLevel">المستوى --</span>
@@ -129,7 +132,7 @@ button:active{transform:scale(.96)}
   <div id="characterCanvas"></div>
 
   <div class="character-label">DESOUQ • EGYPT</div>
-  <div class="rotate-hint">اسحب لتدوير الشخصية</div>
+  <div class="rotate-hint">يمكنك تحريك الشخصية داخل المعاينة</div>
 
   <div class="left-menu">
    <button id="events" title="الفعاليات">🎉</button>
@@ -177,7 +180,7 @@ button:active{transform:scale(.96)}
  <div>
   <div class="loader"></div>
   <b>MI ZONE</b>
-  <p id="loadingText">جاري تحميل الشخصية...</p>
+  <p id="loadingText">جاري تحميل حسابك وشخصيتك...</p>
  </div>
 </div>
 
@@ -185,11 +188,16 @@ button:active{transform:scale(.96)}
 "use strict";
 
 const $=id=>document.getElementById(id);
-let player=null,noticeTimer=null;
-let scene,camera,renderer,character,clock;
-let dragging=false,lastX=0;
-let targetRotation=0;
-let shirtMaterial,hairMaterial,skinMaterial;
+
+let player=null;
+let noticeTimer=null;
+let startTimer=null;
+
+const characterLinks={
+ male:"https://ara3dgen.com/app/#c=PU_LTgMxDPwVZK4BAnRp4caFH4D7ymTdXat5VInTqlT9d5ztI4fIMx7P2EeIGAg-4FMmT8LuLmAEA6EW55W3j6uVgT3xOElDi87AdEPd0sA2p23KwimWmVIBimR0wjuKVJR9NvCbCYt889_sudC5M_PFOdxEIQ28ZsqKjpqCw1P7HjjuKAsNkhnjWD3m5vG6PBkoG466_CHVOPYOq8Oimj6gpxe9gg6kXhqV9u0oha1s1KW09l35CVktwVUvNaNnXa1vXG877aYqa9ZzoblqSKnoS2Wxb9osU5ojSiTctM2v-h-Obebezg9O_w",
+
+ female:"https://ara3dgen.com/app/#c=PVBLTgMxDL0KMtsITWkpojs2XAB2CI08GXfGauKM8qEaEHfHCbRZ2c9P75NvEPQEB3jOs6PM9sajgIGJZKQIh86AL8k6pXR3u72BM_E057Y9GJiv2_2TgSWGJcTMQVKFtjsDmHNEm_mThJKiG9XDE5WljUMkTPmVv5r8_vGCvHD0V346sWjANRSZeovFYmKU_kgeNZYBWkmJ4GqSwZV_yGGaG36du61eZmRtBUuQNSO7bqNYKPnIWgLO49T71ZIgqUEuwlbPaK1GCZGr3DsMhGMvZE8ObfVqO0Y_oIyp0vUXBD409xxagCSkjWO9_Tm9sVS32649-PkF"
+};
 
 function notify(message){
  const box=$("notice");
@@ -203,202 +211,48 @@ function parseCharacter(value){
  if(typeof value==="string"){
   try{return JSON.parse(value)}catch{return {}}
  }
- return value&&typeof value==="object"?value:{};
+ return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
 }
 
-function colorValue(value,fallback){
- if(typeof value==="string"&&/^#[0-9a-f]{3,8}$/i.test(value))return value;
- return fallback;
+function getCharacterLink(character){
+ const c=parseCharacter(character);
+
+ if(c.gender==="male")return characterLinks.male;
+ if(c.gender==="female")return characterLinks.female;
+
+ if(c.araShare===characterLinks.male)return characterLinks.male;
+ if(c.araShare===characterLinks.female)return characterLinks.female;
+
+ return null;
 }
 
-function mat(color){
- return new THREE.MeshStandardMaterial({color:color,roughness:.82});
-}
+function showCharacter(characterData){
+ const character=parseCharacter(characterData);
+ const share=getCharacterLink(character);
 
-function box(parent,x,y,z,w,h,d,material){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- parent.add(mesh);
- return mesh;
-}
-
-function makePerson(){
- const group=new THREE.Group();
-
- skinMaterial=mat(0xd8a47c);
- shirtMaterial=mat(0x263d64);
- hairMaterial=mat(0x201b18);
- const pantsMaterial=mat(0x242d39);
- const shoeMaterial=mat(0x17191b);
-
- const torso=box(group,0,1.65,0,.75,.95,.38,shirtMaterial);
-
- const neck=new THREE.Mesh(
-  new THREE.CylinderGeometry(.13,.15,.25,12),
-  skinMaterial
- );
- neck.position.y=2.18;
- group.add(neck);
-
- const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.28,20,20),
-  skinMaterial
- );
- head.position.y=2.38;
- group.add(head);
-
- const hair=new THREE.Mesh(
-  new THREE.SphereGeometry(.285,20,12),
-  hairMaterial
- );
- hair.scale.y=.48;
- hair.position.set(0,2.53,0);
- group.add(hair);
-
- const arms=[],legs=[];
-
- for(const side of [-1,1]){
-  const arm=new THREE.Group();
-  arm.position.set(side*.48,2.02,0);
-  box(arm,0,-.4,0,.22,.85,.23,shirtMaterial);
-  group.add(arm);
-  arms.push(arm);
-
-  const hand=new THREE.Mesh(
-   new THREE.SphereGeometry(.12,12,12),
-   skinMaterial
-  );
-  hand.position.set(side*.48,1.15,.01);
-  group.add(hand);
-
-  const leg=new THREE.Group();
-  leg.position.set(side*.2,1.2,0);
-  box(leg,0,-.43,0,.29,.85,.3,pantsMaterial);
-  box(leg,0,-.86,.1,.32,.18,.48,shoeMaterial);
-  group.add(leg);
-  legs.push(leg);
+ if(!share){
+  location.replace("/character.html");
+  return false;
  }
 
- group.userData={arms,legs,phase:0,shirtMaterial,hairMaterial,skinMaterial};
- return group;
-}
-
-function applyCharacter(value){
- const c=parseCharacter(value);
- const data=character.userData;
-
- const shirt=colorValue(c.shirtColor||c.shirt,"#263d64");
- const hair=colorValue(c.hairColor,"#201b18");
- const skin=colorValue(c.skinColor,"#d8a47c");
-
- data.shirtMaterial.color.set(shirt);
- data.hairMaterial.color.set(hair);
- data.skinMaterial.color.set(skin);
-}
-
-function init3D(){
- if(!window.THREE)throw new Error("تعذر تحميل Three.js");
-
  const host=$("characterCanvas");
+ host.innerHTML="";
 
- scene=new THREE.Scene();
- scene.background=null;
+ const model=document.createElement("ara-character");
+ model.setAttribute("share",share);
+ model.setAttribute("animation","idle");
+ model.setAttribute("detail","high");
+ model.setAttribute("background","transparent");
 
- camera=new THREE.PerspectiveCamera(35,1,.1,100);
- camera.position.set(0,2.3,8.5);
- camera.lookAt(0,1.35,0);
+ model.style.display="block";
+ model.style.width="100%";
+ model.style.height="100%";
 
- renderer=new THREE.WebGLRenderer({
-  alpha:true,
-  antialias:true,
-  powerPreference:"high-performance"
- });
+ host.appendChild(model);
 
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- host.appendChild(renderer.domElement);
+ $("avatar").textContent=character.gender==="female"?"♙":"♟";
 
- scene.add(new THREE.HemisphereLight(0xffffff,0x59616a,2));
-
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(4,8,6);
- sun.castShadow=true;
- scene.add(sun);
-
- const fill=new THREE.DirectionalLight(0xc5d8ff,.6);
- fill.position.set(-5,3,-4);
- scene.add(fill);
-
- const floor=new THREE.Mesh(
-  new THREE.CircleGeometry(2.2,48),
-  new THREE.MeshStandardMaterial({color:0x303b43,roughness:1})
- );
- floor.rotation.x=-Math.PI/2;
- floor.position.y=-.035;
- floor.receiveShadow=true;
- scene.add(floor);
-
- character=makePerson();
- scene.add(character);
-
- clock=new THREE.Clock();
- resize3D();
- animate3D();
- host.addEventListener("pointerdown",startRotate);
- window.addEventListener("pointermove",moveRotate);
- window.addEventListener("pointerup",stopRotate);
- window.addEventListener("resize",resize3D);
-}
-
-function resize3D(){
- if(!renderer||!camera)return;
- const host=$("characterCanvas");
- const w=host.clientWidth;
- const h=host.clientHeight;
- if(!w||!h)return;
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h,false);
-}
-
-function startRotate(e){
- if(e.target.closest("button"))return;
- dragging=true;
- lastX=e.clientX;
-}
-
-function moveRotate(e){
- if(!dragging)return;
- const dx=e.clientX-lastX;
- targetRotation+=dx*.009;
- lastX=e.clientX;
-}
-
-function stopRotate(){dragging=false}
-
-function animate3D(){
- requestAnimationFrame(animate3D);
- if(!renderer||!character)return;
-
- const dt=Math.min(clock.getDelta(),.05);
- const data=character.userData;
- data.phase+=dt*2.2;
-
- character.rotation.y+=(targetRotation-character.rotation.y)*.12;
- character.position.y=Math.sin(data.phase)*.025;
-
- data.arms.forEach((arm,i)=>{
-  arm.rotation.x=Math.sin(data.phase+i*Math.PI)*.035;
- });
-
- data.legs.forEach((leg,i)=>{
-  leg.rotation.x=Math.sin(data.phase+i*Math.PI)*.018;
- });
-
- renderer.render(scene,camera);
+ return true;
 }
 
 async function loadPlayer(){
@@ -428,15 +282,20 @@ async function loadPlayer(){
    return;
   }
 
+  const character=parseCharacter(player.character);
+
+  if(!showCharacter(character))return;
+
   $("playerName").textContent=player.username||"لاعب";
   $("playerLevel").textContent="المستوى "+(player.level||1);
   $("coins").textContent=Number(player.coins||0).toLocaleString("en-US");
 
-  applyCharacter(player.character);
+  $("loadingText").textContent="تم تحميل بيانات اللاعب.";
 
   $("loading").classList.add("hide");
 
  }catch(error){
+  console.error(error);
   location.replace("/login.html");
  }
 }
@@ -472,30 +331,29 @@ $("developer").addEventListener("click",()=>{
 
 $("start").addEventListener("click",()=>{
  const button=$("start");
+
+ if(startTimer)return;
+
  button.disabled=true;
  let seconds=5;
 
  button.innerHTML="جاري الدخول "+seconds+"<small>استعد للعب</small>";
 
- const timer=setInterval(()=>{
+ startTimer=setInterval(()=>{
   seconds--;
 
   if(seconds>0){
    button.innerHTML="جاري الدخول "+seconds+"<small>استعد للعب</small>";
   }else{
-   clearInterval(timer);
+   clearInterval(startTimer);
+   startTimer=null;
    location.href="/disouq-3d.html";
   }
  },1000);
 });
 
-try{
- init3D();
- loadPlayer();
-}catch(error){
- console.error(error);
- $("loadingText").textContent="تعذر تشغيل الشخصية ثلاثية الأبعاد. تحقق من اتصال الإنترنت.";
-}
+loadPlayer();
 </script>
+
 </body>
 </html>
