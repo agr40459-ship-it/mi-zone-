@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MI ZONE | دخول اللاعبين</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;color:white;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(140deg,#080d18,#182a3b,#080d18);
+}
+.container{width:100%;max-width:430px}
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{font-size:42px;letter-spacing:5px;color:#e6b94d;margin:0}
+.logo p{color:#aeb9c8}
+.card{
+ background:#172231;border:1px solid #536174;
+ border-radius:18px;padding:25px;
+ box-shadow:0 15px 50px #0008;
+}
+h2{text-align:center;color:#e9bd59}
+input{
+ width:100%;padding:15px;margin:8px 0;
+ border:1px solid #46566a;border-radius:9px;
+ background:#0c1522;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:15px;margin-top:12px;
+ border:0;border-radius:9px;background:#e4b64d;
+ color:#161616;font-size:17px;font-weight:bold;
+}
+.switch{background:#34465d;color:white}
+.msg{text-align:center;min-height:24px;color:#f2c66b}
+.note{text-align:center;color:#aeb9c8;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="logo">
+  <h1>MI ZONE</h1>
+  <p>عالمك المفتوح يبدأ من هنا</p>
+ </div>
+
+ <div class="card">
+  <h2 id="heading">تسجيل الدخول</h2>
+
+  <input id="username" placeholder="اسم اللاعب" maxlength="20" autocomplete="username">
+  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+
+  <button onclick="submitForm()" id="mainButton">دخول إلى اللعبة</button>
+  <button class="switch" onclick="switchMode()" id="switchButton">إنشاء حساب جديد</button>
+
+  <p class="msg" id="message"></p>
+ </div>
+
+ <p class="note">MI ZONE © 2026 - DISOUQ CITY</p>
+</div>
+
+<script>
+let registerMode=false;
+
+function switchMode(){
+ registerMode=!registerMode;
+ document.getElementById("heading").textContent=
+ registerMode?"إنشاء حساب جديد":"تسجيل الدخول";
+ document.getElementById("mainButton").textContent=
+ registerMode?"إنشاء الحساب":"دخول إلى اللعبة";
+ document.getElementById("switchButton").textContent=
+ registerMode?"لدي حساب بالفعل":"إنشاء حساب جديد";
+ document.getElementById("message").textContent="";
+}
+
+async function submitForm(){
+ const username=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("message");
+ const button=document.getElementById("mainButton");
+
+ if(username.length<3){
+  message.textContent="اسم اللاعب يجب أن يكون 3 أحرف على الأقل";
+  return;
+ }
+ if(password.length<8){
+  message.textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل";
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="جاري الاتصال...";
+
+ try{
+  const response=await fetch(
+   registerMode?"/api/auth/register":"/api/auth/login",
+   {
+    method:"POST",
+    credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username,password})
+   }
+  );
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"تعذر تسجيل الدخول");
+
+  message.textContent="تم بنجاح! جاري فتح اللعبة...";
+  location.href="/disouq-3d.html";
+ }catch(error){
+  message.textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+</script>
+</body>
+</html>
