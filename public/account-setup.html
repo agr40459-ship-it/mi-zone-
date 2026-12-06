@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10141c">
+<title>MI ZONE - استكمال الحساب</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at top,#29394c,#10151e 65%,#080b10);
+ color:#fff;font-family:Arial,Tahoma,sans-serif
+}
+.card{
+ width:100%;max-width:440px;padding:28px 23px;
+ background:#151d28;border:1px solid #354252;
+ border-radius:22px;box-shadow:0 20px 65px #0009
+}
+.logo{text-align:center;color:#edbd59;font-size:36px;font-weight:900;letter-spacing:3px}
+.sub{text-align:center;color:#aab5c3;font-size:13px;margin:8px 0 25px}
+h2{text-align:center;font-size:21px}
+.desc{color:#b5c0cd;text-align:center;font-size:13px;line-height:1.8}
+input{
+ width:100%;padding:15px;margin:9px 0;
+ background:#0b1119;border:1px solid #3b4858;
+ border-radius:11px;color:white;font-size:15px;outline:none
+}
+input:focus{border-color:#edbd59}
+button{
+ width:100%;padding:15px;margin-top:13px;
+ border:0;border-radius:11px;background:linear-gradient(135deg,#f5d27c,#c28b31);
+ color:#17130b;font-size:16px;font-weight:bold;cursor:pointer
+}
+.message{
+ display:none;margin-top:15px;padding:12px;border-radius:9px;
+ background:#45272a;color:#ffc2c2;text-align:center;font-size:13px
+}
+.note{color:#8995a4;text-align:center;font-size:11px;line-height:1.8;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="logo">MI ZONE</div>
+ <div class="sub">عالمك المفتوح يبدأ من هنا</div>
+
+ <h2>استكمال بيانات الحساب</h2>
+ <p class="desc">
+  اختر اسم المستخدم وكلمة المرور الخاصة بك.
+  سيتم تحويل حساب الضيف الحالي إلى حساب دائم
+  مع الاحتفاظ ببيانات اللاعب.
+ </p>
+
+ <input id="username" maxlength="24" autocomplete="username"
+ placeholder="اسم المستخدم">
+
+ <input id="password" type="password" autocomplete="new-password"
+ placeholder="كلمة المرور - 8 أحرف على الأقل">
+
+ <input id="confirm" type="password" autocomplete="new-password"
+ placeholder="تأكيد كلمة المرور">
+
+ <button id="save">حفظ واستكمال</button>
+
+ <div id="message" class="message"></div>
+
+ <div class="note">
+  بعد استكمال الحساب ستنتقل إلى إنشاء الشخصية.
+  لا تغلق الصفحة أثناء حفظ البيانات.
+ </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function error(message){
+ const box=$("message");
+ box.textContent=message;
+ box.style.display="block";
+}
+
+async function request(url,options={}){
+ const response=await fetch(url,{
+  credentials:"same-origin",
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   ...(options.headers||{})
+  }
+ });
+ let data={};
+ try{data=await response.json()}catch(e){}
+ if(!response.ok){
+  throw new Error(data.error||data.message||"تعذر تنفيذ الطلب.");
+ }
+ return data;
+}
+
+async function initialize(){
+ try{
+  const data=await request("/api/auth/me");
+
+  if(!data.player){
+   location.replace("/login.html");
+   return;
+  }
+
+  if(!data.player.is_guest){
+   if(!data.player.character){
+    location.replace("/character.html");
+   }else{
+    location.replace("/lobby.html");
+   }
+  }
+ }catch(e){
+  location.replace("/login.html");
+ }
+}
+
+$("save").addEventListener("click",async()=>{
+ const username=$("username").value.trim();
+ const password=$("password").value;
+ const confirm=$("confirm").value;
+
+ $("message").style.display="none";
+
+ if(!username||!password||!confirm){
+  error("أكمل جميع البيانات.");
+  return;
+ }
+
+ if(username.length<3){
+  error("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9_]+$/.test(username)){
+  error("استخدم حروفًا إنجليزية أو أرقامًا أو _ في اسم المستخدم.");
+  return;
+ }
+
+ if(password.length<8){
+  error("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+  return;
+ }
+
+ if(password!==confirm){
+  error("كلمتا المرور غير متطابقتين.");
+  return;
+ }
+
+ const button=$("save");
+ button.disabled=true;
+ button.textContent="جاري حفظ الحساب...";
+
+ try{
+  await request("/api/auth/claim-guest",{
+   method:"POST",
+   body:JSON.stringify({username,password})
+  });
+
+  button.textContent="تم الحفظ";
+  location.replace("/character.html");
+
+ }catch(e){
+  error(e.message);
+  button.disabled=false;
+  button.textContent="حفظ واستكمال";
+ }
+});
+
+initialize();
+</script>
+</body>
+</html>
