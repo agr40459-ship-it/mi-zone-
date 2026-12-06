@@ -2,407 +2,315 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10141c">
-<title>MI ZONE | تسجيل الدخول</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151d">
+<title>MI ZONE - Lobby</title>
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  font-family:Arial,Tahoma,sans-serif;
-  color:#fff;
-  background:
-    radial-gradient(circle at 50% 20%,#28384b 0%,#151d29 42%,#090d13 100%);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
+ margin:0;background:#10151d;color:#fff;
+ font-family:Arial,Tahoma,sans-serif;
+ min-height:100vh;overflow-x:hidden
 }
-.container{
-  width:100%;
-  max-width:430px;
-  background:rgba(15,21,30,.96);
-  border:1px solid rgba(255,255,255,.1);
-  border-radius:22px;
-  padding:28px 22px;
-  box-shadow:0 20px 70px #0009;
+button{font-family:inherit;cursor:pointer}
+.background{
+ position:fixed;inset:0;z-index:-2;
+ background:
+ linear-gradient(90deg,#10151d 0%,#10151d55 45%,#10151d99 100%),
+ radial-gradient(ellipse at 65% 35%,#65717b 0%,#293744 35%,#10151d 75%);
 }
-.logo{
-  text-align:center;
-  font-size:38px;
-  font-weight:900;
-  letter-spacing:3px;
-  color:#e9b94e;
-  margin-bottom:5px;
+.background:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(0deg,#10151d 0%,transparent 60%);
 }
-.subtitle{
-  text-align:center;
-  color:#aab3c0;
-  font-size:13px;
-  margin-bottom:26px;
+.top{
+ position:relative;display:flex;align-items:center;
+ justify-content:space-between;padding:14px 20px;
+ background:#0b1018c9;border-bottom:1px solid #ffffff18;
 }
-h2{
-  text-align:center;
-  font-size:21px;
-  margin:0 0 20px;
+.logo{font-size:25px;font-weight:1000;letter-spacing:2px;color:#efc45e}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar-small{
+ width:43px;height:43px;border-radius:50%;
+ background:linear-gradient(135deg,#e9c47a,#76552e);
+ display:grid;place-items:center;font-size:22px;
+ border:2px solid #e9bd57
 }
-.social{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:9px;
-  margin-bottom:22px;
+.player-info{font-size:12px;line-height:1.7}
+.player-info strong{font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{
+ background:#202a36;border:1px solid #ffffff19;
+ border-radius:8px;padding:8px 11px;font-size:12px
 }
-.social button{
-  height:53px;
-  border:1px solid #394453;
-  background:#202a38;
-  color:white;
-  border-radius:12px;
-  font-size:22px;
-  cursor:pointer;
+.main{
+ min-height:calc(100vh - 72px);
+ display:flex;flex-direction:column;
+ justify-content:space-between;padding:18px 20px 20px;
 }
-.social button:disabled{
-  opacity:.45;
-  cursor:not-allowed;
+.hero{
+ flex:1;display:flex;align-items:center;
+ justify-content:center;position:relative;min-height:300px
 }
-.divider{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:#7e8998;
-  font-size:12px;
-  margin:20px 0;
+.hero-title{
+ position:absolute;top:12px;right:10px;
+ color:#f1d28b;font-size:13px;letter-spacing:2px
 }
-.divider:before,.divider:after{
-  content:"";
-  flex:1;
-  height:1px;
-  background:#35404e;
+.character{
+ width:190px;height:285px;position:relative;
+ display:flex;align-items:center;flex-direction:column;
+ filter:drop-shadow(0 15px 18px #0009)
 }
-input{
-  display:block;
-  width:100%;
-  padding:15px;
-  margin:11px 0;
-  border:1px solid #354252;
-  border-radius:11px;
-  background:#0c121a;
-  color:white;
-  font-size:15px;
-  outline:none;
+.head{
+ width:66px;height:78px;border-radius:45% 45% 42% 42%;
+ background:linear-gradient(90deg,#9a6848,#e0ae82 50%,#9b6749);
+ position:relative;z-index:3;margin-top:8px
 }
-input:focus{border-color:#e9b94e}
-button.primary{
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:11px;
-  background:linear-gradient(135deg,#f4d17a,#c18a2d);
-  color:#17130b;
-  font-size:16px;
-  font-weight:900;
-  cursor:pointer;
-  margin-top:10px;
+.hair{
+ position:absolute;top:-5px;left:3px;right:3px;height:28px;
+ border-radius:50% 50% 15% 15%;background:#29201b
 }
-button.secondary{
-  width:100%;
-  padding:13px;
-  border:1px solid #465366;
-  border-radius:11px;
-  background:#202a38;
-  color:#fff;
-  font-size:14px;
-  cursor:pointer;
-  margin-top:10px;
+.neck{width:25px;height:22px;background:#b98562;margin-top:-2px}
+.torso{
+ width:105px;height:112px;margin-top:-2px;
+ border-radius:25px 25px 13px 13px;
+ background:linear-gradient(90deg,#283d50,#506b7d,#263b4d);
+ position:relative;z-index:2
 }
-.switch{
-  text-align:center;
-  color:#aab3c0;
-  font-size:13px;
-  margin-top:20px;
+.arm{
+ position:absolute;top:10px;width:27px;height:105px;
+ background:linear-gradient(90deg,#a66f50,#d4a07b);
+ border-radius:20px;z-index:1
 }
-.switch a{
-  color:#f1c15d;
-  cursor:pointer;
-  text-decoration:none;
-  font-weight:bold;
+.arm.left{left:-22px;transform:rotate(8deg)}
+.arm.right{right:-22px;transform:rotate(-8deg)}
+.legs{display:flex;gap:8px;margin-top:-2px}
+.leg{
+ width:43px;height:102px;border-radius:7px 7px 12px 12px;
+ background:linear-gradient(90deg,#202b38,#435064,#202b38)
 }
-.panel{display:none}
-.panel.active{display:block}
-.message{
-  display:none;
-  padding:12px;
-  margin:12px 0;
-  border-radius:9px;
-  background:#382326;
-  color:#ffb6b6;
-  font-size:13px;
-  text-align:center;
+.leg:after{
+ content:"";display:block;width:53px;height:20px;
+ background:#292522;border-radius:8px;
+ position:relative;top:92px;right:-2px
 }
-.message.success{
-  background:#20382d;
-  color:#a8f0c4;
+.hero-label{
+ position:absolute;bottom:10px;text-align:center;
+ color:#c8d0d9;font-size:12px
 }
-.note{
-  text-align:center;
-  color:#8390a0;
-  font-size:11px;
-  line-height:1.7;
-  margin-top:18px;
+.menu{
+ display:grid;grid-template-columns:repeat(7,minmax(65px,1fr));
+ gap:9px;margin-bottom:15px
+}
+.menu button{
+ min-height:67px;background:#182330eF;
+ border:1px solid #ffffff20;border-radius:12px;
+ color:white;font-size:12px;font-weight:bold;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:6px
+}
+.menu button span{font-size:21px}
+.menu button:active{background:#35485c}
+.bottom{
+ display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.bottom-actions{display:flex;gap:8px}
+.small-btn{
+ background:#202b38;border:1px solid #ffffff25;
+ border-radius:9px;color:#fff;padding:11px 15px
+}
+.start{
+ min-width:190px;padding:16px 28px;border:0;border-radius:12px;
+ background:linear-gradient(135deg,#ffe18a,#c28c2e);
+ color:#211808;font-size:19px;font-weight:1000;
+ box-shadow:0 5px 25px #d49c3e55
+}
+.start:disabled{opacity:.65}
+.notice{
+ position:fixed;left:50%;bottom:25px;transform:translateX(-50%);
+ background:#253243;border:1px solid #ffffff30;
+ padding:13px 20px;border-radius:10px;
+ display:none;z-index:10;text-align:center;
+ width:max-content;max-width:90%;font-size:13px
+}
+@media(max-width:700px){
+ .top{padding:10px}
+ .main{padding:12px 10px}
+ .hero{min-height:280px}
+ .character{transform:scale(.82)}
+ .menu{grid-template-columns:repeat(4,1fr);gap:6px}
+ .menu button{min-height:58px;font-size:11px}
+ .bottom{flex-wrap:wrap}
+ .bottom-actions{order:2;width:100%;justify-content:center}
+ .start{flex:1}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .main{padding:8px 15px}
+ .hero{min-height:190px}
+ .character{transform:scale(.62);transform-origin:center}
+ .hero-label{bottom:0}
+ .menu{margin-bottom:8px}
+ .menu button{min-height:49px}
+ .menu button span{font-size:17px}
+ .start{padding:11px 20px}
 }
 </style>
 </head>
-
 <body>
-<main class="container">
+<div class="background"></div>
 
-  <div class="logo">MI ZONE</div>
-  <div class="subtitle">عالمك المفتوح يبدأ من هنا</div>
-
-  <div id="message" class="message"></div>
-
-  <section id="home" class="panel active">
-    <h2>تسجيل الدخول</h2>
-
-    <div class="social">
-      <button disabled title="يتطلب ربط Facebook OAuth">f</button>
-      <button disabled title="يتطلب ربط Google OAuth">G</button>
-      <button disabled title="يتطلب خدمة رسائل SMS">☎</button>
-      <button id="guestButton" title="الدخول كضيف">♟</button>
-    </div>
-
-    <div class="note">
-      تسجيل Facebook وGoogle والهاتف غير متاح حتى الآن،
-      وسيتم تفعيله بعد إعداد وربط خدمات التحقق الرسمية.
-    </div>
-
-    <div class="divider">أو باستخدام الحساب</div>
-
-    <input id="loginUsername" autocomplete="username"
-      placeholder="اسم المستخدم">
-
-    <input id="loginPassword" type="password"
-      autocomplete="current-password" placeholder="كلمة المرور">
-
-    <button class="primary" id="loginButton">تسجيل الدخول</button>
-
-    <div class="switch">
-      ليس لديك حساب؟
-      <a id="showRegister">إنشاء حساب جديد</a>
-    </div>
-  </section>
-
-  <section id="register" class="panel">
-    <h2>إنشاء حساب MI ZONE</h2>
-
-    <input id="registerUsername" autocomplete="username"
-      placeholder="اسم المستخدم">
-
-    <input id="registerPassword" type="password"
-      autocomplete="new-password" placeholder="كلمة المرور">
-
-    <input id="registerConfirm" type="password"
-      autocomplete="new-password" placeholder="تأكيد كلمة المرور">
-
-    <button class="primary" id="registerButton">إنشاء الحساب</button>
-    <button class="secondary" data-page="home">العودة لتسجيل الدخول</button>
-  </section>
-
-  <section id="loading" class="panel">
-    <h2>جاري تجهيز حسابك...</h2>
-    <p style="text-align:center;color:#aab3c0">يرجى الانتظار</p>
-  </section>
-
-  <div class="note">
-    MI ZONE — عالم مفتوح متعدد اللاعبين
+<header class="top">
+ <div class="logo">MI ZONE</div>
+ <div class="profile">
+  <div class="avatar-small">♟</div>
+  <div class="player-info">
+   <strong id="playerName">جاري التحميل...</strong><br>
+   <span id="playerLevel">المستوى --</span>
   </div>
+ </div>
+ <div class="stats">
+  <div class="stat">🪙 <b id="coins">0</b></div>
+  <div class="stat">🌐 متصل</div>
+ </div>
+</header>
+
+<main class="main">
+ <section class="hero">
+  <div class="hero-title">WELCOME TO MI ZONE</div>
+  <div class="character" id="character">
+   <div class="head"><div class="hair"></div></div>
+   <div class="neck"></div>
+   <div class="torso">
+    <div class="arm left"></div>
+    <div class="arm right"></div>
+   </div>
+   <div class="legs">
+    <div class="leg"></div><div class="leg"></div>
+   </div>
+  </div>
+  <div class="hero-label">عالم مفتوح • دسوق • مصر</div>
+ </section>
+
+ <nav class="menu">
+  <button data-feature="الأصدقاء"><span>👥</span>الأصدقاء</button>
+  <button data-feature="المخزن"><span>🎒</span>المخزن</button>
+  <button data-feature="المهام"><span>📋</span>المهام</button>
+  <button data-feature="الفعاليات"><span>🎉</span>الفعاليات</button>
+  <button data-feature="الهاتف"><span>📱</span>الهاتف</button>
+  <button data-feature="المتجر"><span>🛒</span>المتجر</button>
+  <button data-feature="الملابس"><span>👕</span>الملابس</button>
+ </nav>
+
+ <footer class="bottom">
+  <div class="bottom-actions">
+   <button class="small-btn" id="settings">⚙ الإعدادات</button>
+   <button class="small-btn" id="team">👨‍👩‍👧 الفريق</button>
+   <button class="small-btn" id="developer">💬 المطور</button>
+  </div>
+  <button class="start" id="start">▶ ابدأ اللعب</button>
+ </footer>
 </main>
 
+<div class="notice" id="notice"></div>
+
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+let player=null;
+let noticeTimer=null;
 
-function showPage(page){
-  document.querySelectorAll(".panel").forEach(p=>{
-    p.classList.remove("active");
-  });
-  $(page).classList.add("active");
-  hideMessage();
+function notify(message){
+ const box=$("notice");
+ box.textContent=message;
+ box.style.display="block";
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>box.style.display="none",2800);
 }
 
-function showMessage(message,success=false){
-  const box=$("message");
-  box.textContent=message;
-  box.className="message"+(success?" success":"");
-  box.style.display="block";
-}
+async function loadPlayer(){
+ try{
+  const response=await fetch("/api/auth/me",{credentials:"same-origin"});
+  if(!response.ok)throw new Error("login");
 
-function hideMessage(){
-  $("message").style.display="none";
-}
+  const data=await response.json();
+  player=data.player;
 
-async function api(url,options={}){
-  const response=await fetch(url,{
-    credentials:"same-origin",
-    ...options,
-    headers:{
-      "Content-Type":"application/json",
-      ...(options.headers||{})
-    }
-  });
-
-  let data={};
-  try{data=await response.json()}catch(e){}
-
-  if(!response.ok){
-    throw new Error(data.error||data.message||"حدث خطأ. حاول مرة أخرى.");
-  }
-  return data;
-}
-
-function goToNextPage(player){
   if(!player){
-    location.replace("/login.html");
-    return;
+   location.replace("/login.html");
+   return;
   }
 
   if(player.is_guest){
-    location.replace("/account-setup.html");
-    return;
+   location.replace("/account-setup.html");
+   return;
   }
 
   if(!player.character){
-    location.replace("/character.html");
-    return;
+   location.replace("/character.html");
+   return;
   }
 
-  location.replace("/lobby.html");
+  $("playerName").textContent=player.username||"لاعب";
+  $("playerLevel").textContent="المستوى "+(player.level||1);
+  $("coins").textContent=Number(player.coins||0).toLocaleString("en-US");
+
+  applyCharacter(player.character);
+
+ }catch(error){
+  location.replace("/login.html");
+ }
 }
 
-async function checkSession(){
-  try{
-    const data=await api("/api/auth/me");
-    if(data.player){
-      goToNextPage(data.player);
-    }
-  }catch(error){
-    // لا توجد جلسة دخول حالية؛ تبقى صفحة تسجيل الدخول ظاهرة.
-  }
+function applyCharacter(character){
+ if(!character)return;
+
+ const shirt=character.shirtColor||character.shirt;
+ if(typeof shirt==="string" && /^#[0-9a-f]{3,8}$/i.test(shirt)){
+  document.querySelector(".torso").style.background=shirt;
+ }
+
+ const hair=character.hairColor;
+ if(typeof hair==="string" && /^#[0-9a-f]{3,8}$/i.test(hair)){
+  document.querySelector(".hair").style.background=hair;
+ }
 }
 
-$("showRegister").addEventListener("click",()=>{
-  showPage("register");
+document.querySelectorAll("[data-feature]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  notify("قسم "+button.dataset.feature+" سيتم تفعيله ضمن تطوير اللعبة.");
+ });
 });
 
-document.querySelectorAll("[data-page]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    showPage(button.dataset.page);
-  });
+$("settings").addEventListener("click",()=>{
+ notify("إعدادات اللعبة قيد التجهيز.");
 });
 
-$("loginButton").addEventListener("click",async()=>{
-  hideMessage();
-
-  const username=$("loginUsername").value.trim();
-  const password=$("loginPassword").value;
-
-  if(!username||!password){
-    showMessage("اكتب اسم المستخدم وكلمة المرور.");
-    return;
-  }
-
-  try{
-    showPage("loading");
-
-    await api("/api/auth/login",{
-      method:"POST",
-      body:JSON.stringify({username,password})
-    });
-
-    const data=await api("/api/auth/me");
-
-    if(!data.player){
-      throw new Error("تعذر تحميل بيانات الحساب.");
-    }
-
-    goToNextPage(data.player);
-
-  }catch(error){
-    showPage("home");
-    showMessage(error.message);
-  }
+$("team").addEventListener("click",()=>{
+ notify("نظام الفرق والأصدقاء قيد التجهيز.");
 });
 
-$("registerButton").addEventListener("click",async()=>{
-  hideMessage();
-
-  const username=$("registerUsername").value.trim();
-  const password=$("registerPassword").value;
-  const confirm=$("registerConfirm").value;
-
-  if(!username||!password||!confirm){
-    showMessage("أكمل جميع البيانات.");
-    return;
-  }
-
-  if(password!==confirm){
-    showMessage("كلمتا المرور غير متطابقتين.");
-    return;
-  }
-
-  if(username.length<3){
-    showMessage("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
-    return;
-  }
-
-  if(password.length<8){
-    showMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
-    return;
-  }
-
-  try{
-    showPage("loading");
-
-    await api("/api/auth/register",{
-      method:"POST",
-      body:JSON.stringify({username,password})
-    });
-
-    const data=await api("/api/auth/me");
-
-    if(!data.player){
-      throw new Error("تم إنشاء الحساب لكن تعذر تحميل بياناته.");
-    }
-
-    goToNextPage(data.player);
-
-  }catch(error){
-    showPage("register");
-    showMessage(error.message);
-  }
+$("developer").addEventListener("click",()=>{
+ window.open("https://wa.me/201010266474","_blank");
 });
 
-$("guestButton").addEventListener("click",async()=>{
-  hideMessage();
+$("start").addEventListener("click",()=>{
+ const button=$("start");
+ button.disabled=true;
 
-  try{
-    showPage("loading");
+ let seconds=5;
+ button.textContent="جاري الدخول "+seconds;
 
-    await api("/api/auth/guest",{
-      method:"POST",
-      body:JSON.stringify({})
-    });
-
-    location.replace("/account-setup.html");
-
-  }catch(error){
-    showPage("home");
-    showMessage(error.message);
+ const timer=setInterval(()=>{
+  seconds--;
+  if(seconds>0){
+   button.textContent="جاري الدخول "+seconds;
+  }else{
+   clearInterval(timer);
+   location.href="/disouq-3d.html";
   }
+ },1000);
 });
 
-checkSession();
+loadPlayer();
 </script>
 </body>
 </html>
